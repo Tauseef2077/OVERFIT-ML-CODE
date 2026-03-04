@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="black">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OVERFIT — Sign In</title>
+  <script src="https://accounts.google.com/gsi/client" async></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500;600&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+
+    /* ── Theme vars ── */
+    [data-theme="black"] {
+      --bg:           #000000;
+      --bg2:          #000000;
+      --surface:      #050505;
+      --surface2:     #0a0a0a;
+      --card:         #000000;
+      --border:       rgba(255,255,255,0.28);
+      --border2:      rgba(255,255,255,0.45);
+      --text:         #e8edf0;
+      --text2:        #a0b0ba;
+      --muted:        #4a5a68;
+      --muted2:       #5a7080;
+      --input-bg:     #000000;
+      --accent:       #00ff88;
+      --accent-glow:  rgba(0,255,136,0.15);
+      --accent-faint: rgba(0,255,136,0.05);
+      --accent-text:  #001a0c;
+      --error:        #ff5f5f;
+      --html-bg:      #000000;
+    }
+    [data-theme="white"] {
+      --bg:           #f5f3f0;
+      --bg2:          #edeae5;
+      --surface:      #ffffff;
+      --surface2:     #f0ece7;
+      --card:         #ffffff;
+      --border:       rgba(0,0,0,0.08);
+      --border2:      rgba(0,0,0,0.15);
+      --text:         #0d1015;
+      --text2:        #2e3844;
+      --muted:        #5a6874;
+      --muted2:       #3a4f60;
+      --input-bg:     #f5f3f0;
+      --accent:       #6d001a;
+      --accent-glow:  rgba(109,0,26,0.14);
+      --accent-faint: rgba(109,0,26,0.06);
+      --accent-text:  #ffffff;
+      --error:        #b91c1c;
+      --html-bg:      #f5f3f0;
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { background: var(--html-bg, #000000); transition: background 0.4s; }
+
+    body {
+      background: transparent;
+      color: var(--text);
+      font-family: 'Instrument Sans', sans-serif;
+      min-height: 100vh;
+      display: flex; align-items: stretch;
+      transition: color 0.4s;
+    }
+
+    #bg-canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+
+    #bg-glow {
+      position: fixed;
+      top: 50%; left: 28%;
+      transform: translate(-50%, -50%);
+      width: 480px; height: 480px; border-radius: 50%;
+      background: radial-gradient(circle at center,
+        rgba(0,255,136,0.07) 0%, rgba(0,255,136,0.03) 40%, transparent 70%);
+      filter: blur(50px);
+      pointer-events: none; z-index: 1;
+      animation: bgGlowPulse 10s ease-in-out infinite alternate;
+    }
+    @keyframes bgGlowPulse {
+      from { transform: translate(-50%,-50%) scale(1);    opacity: 0.7; }
+      to   { transform: translate(-50%,-50%) scale(1.12); opacity: 1; }
+    }
+    [data-theme="white"] #bg-glow { display: none; }
+
+    /* ── Left Panel ── */
+    .left {
+      display: none; flex: 1;
+      flex-direction: column; justify-content: flex-end;
+      padding: 64px; position: relative; overflow: hidden;
+      z-index: 2;
+    }
+    @media (min-width: 900px) { .left { display: flex; } }
+
+    .left-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 3.8rem; font-weight: 400;
+      letter-spacing: -0.04em; line-height: 1.0;
+      margin-bottom: 20px; position: relative; z-index: 2; color: var(--text);
+    }
+    .left-title em { color: var(--accent); font-style: normal; }
+
+    .left-desc {
+      color: var(--muted2); font-size: 0.95rem;
+      line-height: 1.75; max-width: 360px;
+      position: relative; z-index: 2;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .left-stats {
+      display: flex; gap: 36px; margin-top: 40px;
+      position: relative; z-index: 2;
+    }
+    .lstat-val {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.6rem; font-weight: 400;
+      color: var(--accent); letter-spacing: -0.02em;
+    }
+    .lstat-label { font-size: 0.78rem; color: var(--muted2); margin-top: 3px; }
+
+    /* ── Right Panel — fixed height so switching forms never shifts the border ── */
+    .right {
+      width: 100%; max-width: 460px;
+      position: relative; z-index: 10;
+      display: flex; align-items: center; justify-content: center;
+      padding: 40px 28px;
+      background: var(--card);
+      border-left: 1px solid rgba(255,255,255,0.35);
+      transition: background 0.4s, border-color 0.4s;
+      /* Fixed height prevents the panel from resizing when form content changes */
+      min-height: 100vh;
+    }
+    [data-theme="white"] .right { border-left-color: rgba(0,0,0,0.1); }
+
+    .auth-box {
+      width: 100%; max-width: 370px;
+      /* Reserve the taller form's height so both views occupy the same space */
+      min-height: 560px;
+      display: flex; flex-direction: column; justify-content: center;
+    }
+
+    .auth-header {
+      display: flex; align-items: center;
+      justify-content: space-between; margin-bottom: 42px;
+    }
+
+    .auth-logo {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 400; font-size: 1.5rem;
+      letter-spacing: -0.03em; color: var(--text);
+      text-decoration: none; transition: opacity 0.3s;
+    }
+    .auth-logo:hover { opacity: 0.75; }
+
+    .theme-switcher {
+      display: flex; align-items: center; gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px; padding: 5px 8px;
+      transition: background 0.4s, border-color 0.4s;
+    }
+    .theme-dot {
+      width: 16px; height: 16px; border-radius: 50%;
+      cursor: pointer; border: 2.5px solid transparent; transition: all 0.2s;
+    }
+    .theme-dot:hover { transform: scale(1.12); }
+    .theme-dot.active { border-color: var(--accent); }
+    .td-black { background: #111; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.1); }
+    .td-white { background: #f0ede9; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.1); }
+
+    .auth-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.75rem; font-weight: 600;
+      letter-spacing: -0.03em; margin-bottom: 6px; color: var(--text);
+    }
+    .auth-sub {
+      color: var(--muted2); font-size: 0.875rem;
+      line-height: 1.6; margin-bottom: 28px;
+    }
+
+    .msg {
+      padding: 10px 14px; border-radius: 8px;
+      font-size: 0.82rem; margin-bottom: 14px;
+      font-family: 'JetBrains Mono', monospace; display: none;
+    }
+    .msg-error {
+      background: rgba(220,40,40,0.08);
+      border: 1px solid rgba(220,40,40,0.22);
+      color: var(--error);
+    }
+    .msg-success {
+      background: var(--accent-faint);
+      border: 1px solid var(--accent-glow);
+      color: var(--accent);
+    }
+
+    .form-group { margin-bottom: 16px; }
+    .form-label {
+      display: block; font-size: 0.82rem; font-weight: 600;
+      margin-bottom: 7px; color: var(--text2); letter-spacing: 0.005em;
+    }
+    .form-input {
+      width: 100%; padding: 12px 16px;
+      background: var(--input-bg); border: 1px solid var(--border);
+      border-radius: 9px; color: var(--text);
+      font-family: 'JetBrains Mono', monospace; font-size: 0.875rem;
+      transition: border-color 0.2s, box-shadow 0.2s; outline: none;
+    }
+    .form-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-faint);
+    }
+    .form-input::placeholder { color: var(--muted); }
+
+    .input-wrap { position: relative; }
+    .eye-btn {
+      position: absolute; right: 13px; top: 50%; transform: translateY(-50%);
+      background: none; border: none;
+      color: var(--muted); cursor: pointer; transition: color 0.2s;
+      padding: 2px; display: flex; align-items: center;
+    }
+    .eye-btn:hover { color: var(--text); }
+
+    .forgot {
+      display: block; text-align: right; font-size: 0.78rem;
+      color: var(--muted); text-decoration: none; margin-top: -10px;
+      margin-bottom: 22px; transition: color 0.2s;
+    }
+    .forgot:hover { color: var(--accent); }
+
+    .btn-submit {
+      width: 100%; padding: 13px;
+      background: var(--accent); color: var(--accent-text);
+      border: none; border-radius: 9px;
+      font-family: 'Instrument Sans', sans-serif;
+      font-size: 1rem; font-weight: 700;
+      cursor: pointer; transition: all 0.2s; margin-bottom: 18px;
+    }
+    .btn-submit:hover { filter: brightness(1.08); box-shadow: 0 4px 28px var(--accent-glow); }
+    .btn-submit:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .divider {
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 16px; color: var(--muted); font-size: 0.78rem;
+    }
+    .divider::before, .divider::after {
+      content: ''; flex: 1; height: 1px; background: var(--border);
+    }
+
+    .btn-social {
+      width: 100%; padding: 12px;
+      background: var(--input-bg);
+      border: 1px solid var(--border); border-radius: 9px;
+      color: var(--text2); font-family: 'Instrument Sans', sans-serif;
+      font-size: 0.9rem; font-weight: 600;
+      cursor: pointer; transition: all 0.2s;
+      display: flex; align-items: center; justify-content: center; gap: 7px;
+      margin-bottom: 26px;
+    }
+    .btn-social:hover { border-color: var(--border2); background: var(--surface); }
+
+    .switch-txt { text-align: center; font-size: 0.82rem; color: var(--muted2); }
+    .switch-txt a { color: var(--accent); text-decoration: none; font-weight: 700; }
+    .switch-txt a:hover { text-decoration: underline; }
+
+    .grain {
+      position: fixed; inset: 0; z-index: 400; pointer-events: none; opacity: 0.018;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.78' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+    [data-theme="white"] .grain { opacity: 0.01; }
+  </style>
+</head>
+<body>
+
+<div class="grain"></div>
+<canvas id="bg-canvas"></canvas>
+<div id="bg-glow"></div>
+
+<!-- Left Panel -->
+<div class="left">
+  <div class="left-title">Learn ML<br/>by <em>doing</em></div>
+  <p class="left-desc">Stop watching tutorials. Write real code, solve real problems, and see yourself grow on the leaderboard.</p>
+  <div class="left-stats">
+    <div><div class="lstat-val">5</div><div class="lstat-label">Problems</div></div>
+    <div><div class="lstat-val">Live</div><div class="lstat-label">Leaderboard</div></div>
+    <div><div class="lstat-val">∞</div><div class="lstat-label">Growth</div></div>
+  </div>
+</div>
+
+<!-- Right Panel -->
+<div class="right">
+  <div class="auth-box">
+
+    <div class="auth-header">
+      <a href="/" class="auth-logo">OVERFIT</a>
+      <div class="theme-switcher">
+        <div class="theme-dot td-black active" data-t="black"></div>
+        <div class="theme-dot td-white" data-t="white"></div>
+      </div>
+    </div>
+
+    <!-- tabs removed — green buttons below serve as the navigation -->
+
+    <div class="msg msg-error" id="err"></div>
+    <div class="msg msg-success" id="suc"></div>
+
+    <!-- LOGIN -->
+    <div id="form-login">
+      <h1 class="auth-title">Welcome back</h1>
+      <p class="auth-sub">Enter your credentials to access OVERFIT</p>
+
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input class="form-input" type="email" id="l-email" placeholder="you@example.com" />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <div class="input-wrap">
+          <input class="form-input" type="password" id="l-pass" placeholder="Enter your password" style="padding-right:42px" />
+          <button class="eye-btn" onclick="togglePwd('l-pass',this)" tabindex="-1">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <a href="#" class="forgot">Forgot Password?</a>
+
+      <button class="btn-submit" id="btn-l" onclick="doLogin()">Sign in</button>
+
+      <div class="divider">Or continue with</div>
+      <button class="btn-social" onclick="signInWithGoogle()">
+        <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+        Continue with Google
+      </button>
+      <p class="switch-txt">Don't have an account? <a href="#" onclick="switchTab('register')">Sign up</a></p>
+    </div>
+
+    <!-- REGISTER -->
+    <div id="form-register" style="display:none">
+      <h1 class="auth-title">Create account</h1>
+      <p class="auth-sub">Join OVERFIT and start solving ML problems</p>
+
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        <input class="form-input" type="text" id="r-user" placeholder="gradient_wizard" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input class="form-input" type="email" id="r-email" placeholder="you@example.com" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <div class="input-wrap">
+          <input class="form-input" type="password" id="r-pass" placeholder="Min. 8 characters" style="padding-right:42px" />
+          <button class="eye-btn" onclick="togglePwd('r-pass',this)" tabindex="-1">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <button class="btn-submit" id="btn-r" onclick="doRegister()" style="margin-top:8px">Create account</button>
+
+      <div class="divider">Or continue with</div>
+      <button class="btn-social" onclick="signInWithGoogle()">
+        <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+        Continue with Google
+      </button>
+      <p class="switch-txt">Already have an account? <a href="#" onclick="switchTab('login')">Sign in</a></p>
+    </div>
+
+  </div>
+</div>
+
+<script>
+/* ── Theme ── */
+const savedTheme = localStorage.getItem('overfit-theme') || 'black';
+setTheme(savedTheme);
+document.querySelectorAll('.theme-dot').forEach(d =>
+  d.addEventListener('click', () => setTheme(d.dataset.t))
+);
+function setTheme(theme) {
+  if (theme === 'burgundy') theme = 'black';
+  document.documentElement.setAttribute('data-theme', theme);
+  localStorage.setItem('overfit-theme', theme);
+  document.querySelectorAll('.theme-dot').forEach(d => d.classList.toggle('active', d.dataset.t === theme));
+  const bg = { black: '#000000', white: '#f5f3f0' };
+  document.documentElement.style.background = bg[theme] || '#080808';
+}
+
+/* ── Switch between login / register — no layout shift ── */
+function switchTab(tab) {
+  const isLogin = tab === 'login';
+  document.getElementById('form-login').style.display    = isLogin ? '' : 'none';
+  document.getElementById('form-register').style.display = isLogin ? 'none' : '';
+  clearMsgs();
+}
+if (location.search.includes('tab=register')) switchTab('register');
+
+function showErr(m) { const e=document.getElementById('err'); e.textContent=m; e.style.display='block'; document.getElementById('suc').style.display='none'; }
+function showSuc(m) { const s=document.getElementById('suc'); s.textContent=m; s.style.display='block'; document.getElementById('err').style.display='none'; }
+function clearMsgs() { document.getElementById('err').style.display='none'; document.getElementById('suc').style.display='none'; }
+
+/* ── Google Sign-In ── */
+const GOOGLE_CLIENT_ID = '202742966989-mqprtlnknjlm7on1gem0l9jmkc7ivaen.apps.googleusercontent.com';
+function signInWithGoogle() {
+  clearMsgs();
+  if (!window.google?.accounts) { showErr('Google script not loaded. Check your internet and refresh.'); return; }
+  const client = google.accounts.oauth2.initTokenClient({
+    client_id: GOOGLE_CLIENT_ID,
+    scope: 'email profile openid',
+    callback: handleGoogleToken,
+  });
+  client.requestAccessToken();
+}
+async function handleGoogleToken(tokenResponse) {
+  if (tokenResponse.error) { showErr('Google sign-in cancelled.'); return; }
+  try {
+    const r = await fetch('/api/auth/google', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ access_token: tokenResponse.access_token })
+    });
+    const d = await r.json();
+    if (!r.ok) { showErr(d.error || 'Google sign-in failed'); return; }
+    showSuc('Signed in with Google! Redirecting...');
+    setTimeout(() => location.href = '/problems', 700);
+  } catch { showErr('Network error. Please try again.'); }
+}
+
+function togglePwd(id, btn) {
+  const i = document.getElementById(id);
+  i.type = i.type === 'password' ? 'text' : 'password';
+}
+
+/* ── Auth ── */
+async function doLogin() {
+  clearMsgs();
+  const email = document.getElementById('l-email').value.trim();
+  const pass  = document.getElementById('l-pass').value;
+  if (!email || !pass) return showErr('Please fill in all fields');
+  const btn = document.getElementById('btn-l');
+  btn.disabled = true; btn.textContent = 'Signing in...';
+  try {
+    const r = await fetch('/api/auth/login', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email, password:pass}) });
+    const d = await r.json();
+    if (!r.ok) { showErr(d.error || 'Login failed'); return; }
+    showSuc('Welcome back! Redirecting...');
+    setTimeout(() => location.href = '/problems', 750);
+  } catch { showErr('Network error'); }
+  finally { btn.disabled = false; btn.textContent = 'Sign in'; }
+}
+
+async function doRegister() {
+  clearMsgs();
+  const username = document.getElementById('r-user').value.trim();
+  const email    = document.getElementById('r-email').value.trim();
+  const pass     = document.getElementById('r-pass').value;
+  if (!username || !email || !pass) return showErr('Please fill in all fields');
+  if (pass.length < 8) return showErr('Password must be at least 8 characters');
+  const btn = document.getElementById('btn-r');
+  btn.disabled = true; btn.textContent = 'Creating...';
+  try {
+    const r = await fetch('/api/auth/register', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({username, email, password:pass}) });
+    const d = await r.json();
+    if (!r.ok) { showErr(d.error || 'Registration failed'); return; }
+    showSuc('Account created! Redirecting...');
+    setTimeout(() => location.href = '/problems', 750);
+  } catch { showErr('Network error'); }
+  finally { btn.disabled = false; btn.textContent = 'Create account'; }
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  document.getElementById('form-login').style.display !== 'none' ? doLogin() : doRegister();
+});
+
+/* ── Background Canvas — sigmoid lines ── */
+const canvas = document.getElementById('bg-canvas');
+const ctx    = canvas.getContext('2d');
+canvas.width  = window.innerWidth;
+canvas.height = window.innerHeight;
+window.addEventListener('resize', () => {
+  canvas.width  = window.innerWidth;
+  canvas.height = window.innerHeight;
+});
+
+let t = 0;
+function drawBg() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  t += 0.006;
+  const W = canvas.width, H = canvas.height;
+  const th = document.documentElement.getAttribute('data-theme');
+  const isLight = th === 'white';
+  const r = isLight ? 109 : 0;
+  const g = isLight ? 0   : 255;
+  const b = isLight ? 26  : 136;
+  [0, Math.PI * 0.7].forEach((offset, idx) => {
+    ctx.beginPath();
+    for (let px = 0; px <= W; px += 2) {
+      const x  = (px / W - 0.5) * 12 + Math.sin(t + offset) * 1.2;
+      const y  = 1 / (1 + Math.exp(-x));
+      const py = H * (0.15 + idx * 0.25) + y * (H * 0.55);
+      px === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+    }
+    ctx.strokeStyle = `rgba(${r},${g},${b},${isLight ? 0.06 : 0.08})`;
+    ctx.lineWidth   = 1.5;
+    ctx.stroke();
+  });
+  requestAnimationFrame(drawBg);
+}
+drawBg();
+</script>
+</body>
+</html>

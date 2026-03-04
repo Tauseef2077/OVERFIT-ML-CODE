@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="black">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OVERFIT — Settings</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@300;400;500;600&family=Instrument+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    [data-theme="black"] {
+      --bg:#020304;--surface:#080b10;--surface2:#0a0e14;
+      --border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.14);
+      --text:#e6edf3;--text2:#8b949e;--muted:#484f58;--muted2:#6e7681;
+      --accent:#00ff88;--accent-glow:rgba(0,255,136,0.18);--accent-faint:rgba(0,255,136,0.07);
+      --accent-text:#001a0c;--nav-bg:#020304;--html-bg:#020304;
+      --input-bg:#0a0e14;--green:#00ff88;--red:#ff5f5f;
+    }
+    [data-theme="white"] {
+      --bg:#f5f3f0;--surface:#ffffff;--surface2:#f0ece7;
+      --border:rgba(0,0,0,0.08);--border2:rgba(0,0,0,0.15);
+      --text:#0d1015;--text2:#2e3844;--muted:#5a6874;--muted2:#3a4f60;
+      --accent:#6d001a;--accent-glow:rgba(109,0,26,0.14);--accent-faint:rgba(109,0,26,0.06);
+      --accent-text:#ffffff;--nav-bg:rgba(245,243,240,0.97);--html-bg:#f5f3f0;
+      --input-bg:#f0ece7;--green:#15803d;--red:#b91c1c;
+    }
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html { background:var(--html-bg); transition:background 0.4s; }
+    body { background:var(--bg); color:var(--text); font-family:'Instrument Sans',sans-serif; min-height:100vh; }
+
+    /* ── NAV ── */
+    nav { position:sticky;top:0;z-index:500;height:60px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 40px;background:var(--nav-bg); }
+    .logo { font-family:'Plus Jakarta Sans',sans-serif;font-weight:400;font-size:1.5rem;letter-spacing:-0.03em;color:var(--text);text-decoration:none;justify-self:start; }
+    .logo:hover { opacity:.75; }
+    .nav-center { display:flex;align-items:center;gap:2px; }
+    .nav-link { color:var(--text2);text-decoration:none;font-size:1rem;font-weight:600;padding:8px 18px;border-radius:999px;transition:all .18s; }
+    .nav-link:hover { color:var(--text);background:var(--accent-faint); }
+    .nav-right { display:flex;align-items:center;gap:10px;justify-self:end; }
+    .btn-ghost { background:transparent;border:1px solid var(--border2);color:var(--text2);font-family:'Instrument Sans',sans-serif;font-size:.84rem;font-weight:600;padding:7px 18px;border-radius:999px;cursor:pointer;transition:all .18s;text-decoration:none; }
+    .btn-ghost:hover { color:var(--text);background:var(--surface2); }
+    .avatar { width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--accent-text);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:.7rem;font-weight:700;overflow:hidden; }
+    .avatar img { width:100%;height:100%;object-fit:cover;border-radius:50%; }
+    .user-pill { display:flex;align-items:center;gap:8px;padding:5px 14px 5px 5px;border-radius:999px;border:1px solid var(--border2);cursor:pointer;background:var(--surface);transition:all .18s; }
+    .user-pill:hover { border-color:var(--accent-glow);background:var(--surface2); }
+    .user-dd { position:absolute;top:calc(100% + 8px);right:0;background:var(--surface2);border:1px solid var(--border2);border-radius:12px;min-width:170px;padding:6px;display:none;z-index:600;box-shadow:0 12px 40px rgba(0,0,0,.4); }
+    .user-dd.open { display:block; }
+    .dd-item { padding:9px 12px;border-radius:8px;font-size:.84rem;font-weight:600;cursor:pointer;color:var(--text2);transition:all .15s;display:flex;align-items:center;justify-content:center;gap:7px; }
+    .dd-item:hover { background:var(--bg);color:var(--text); }
+    .dd-item.danger { color:#ff5f5f; }
+    .dd-sep { height:1px;background:var(--border);margin:4px 8px; }
+    .hamburger {
+      width:36px; height:36px; border-radius:999px;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.18);
+      display:flex; align-items:center; justify-content:center;
+      cursor:pointer; transition:all 0.2s; position:relative;
+      backdrop-filter: blur(14px); overflow:hidden;
+    }
+    .hamburger:hover { border-color: rgba(255,255,255,0.35); }
+    [data-theme="white"] .hamburger { background:rgba(0,0,0,0.05); border-color:rgba(0,0,0,0.14); }
+    .hamburger svg { stroke: var(--text2); position:relative; z-index:1; }
+    .hamburger.open svg { stroke: var(--accent); }
+    .hbg-wrap { position:relative; }
+    .theme-panel { display:none;position:absolute;top:calc(100% + 10px);right:0;background:var(--surface2);border:1px solid var(--border2);border-radius:12px;padding:12px 14px;min-width:175px;z-index:600;box-shadow:0 12px 40px rgba(0,0,0,.35); }
+    .theme-panel.open { display:block; }
+    .tp-option { display:flex;align-items:center;gap:10px;padding:8px 9px;border-radius:8px;cursor:pointer;transition:background 0.15s;margin-bottom:2px; }
+    .tp-option:hover { background:var(--surface2,rgba(255,255,255,0.07)); }
+    .tp-option.active { background:var(--accent-faint); }
+    .tp-option.active .tp-name { color:var(--accent); }
+    .tp-sub { font-size:0.7rem;color:var(--muted2,#888);margin-left:2px; }
+    .tp-label { font-family:'JetBrains Mono',monospace;font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;display:block; }
+    .tp-option { display:flex;align-items:center;gap:10px;padding:8px 9px;border-radius:8px;cursor:pointer;transition:background .15s; }
+    .tp-option:hover { background:var(--bg); }
+    .tp-name { font-size:.84rem;font-weight:600;color:var(--text);flex:1; }
+    .tp-swatch { width:18px;height:18px;border-radius:50%;border:2.5px solid transparent;flex-shrink:0; }
+    .sw-black { background:#020304;border-color:rgba(0,255,136,.4); }
+    .sw-white { background:#f5f3f0;border-color:rgba(109,0,26,.3); }
+
+    /* ── PAGE ── */
+    .page { max-width:960px;margin:0 auto;padding:36px 24px; }
+
+    .page-header { display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:32px;flex-wrap:wrap;gap:16px; }
+    .page-title { font-family:'Plus Jakarta Sans',sans-serif;font-size:1.7rem;font-weight:800;color:var(--text); }
+    .page-subtitle { font-size:.88rem;color:var(--muted2);margin-top:5px; }
+    .header-actions { display:flex;gap:10px;align-items:center; }
+
+    .btn-edit {
+      display:flex;align-items:center;gap:7px;
+      background:var(--surface);border:1px solid var(--border2);
+      color:var(--text2);font-family:'Instrument Sans',sans-serif;
+      font-size:.85rem;font-weight:700;padding:10px 20px;border-radius:10px;
+      cursor:pointer;transition:all .18s;
+    }
+    .btn-edit:hover { border-color:var(--accent-glow);color:var(--accent);background:var(--accent-faint); }
+    .btn-save {
+      display:flex;align-items:center;gap:7px;
+      background:var(--accent);border:none;
+      color:var(--accent-text);font-family:'Instrument Sans',sans-serif;
+      font-size:.85rem;font-weight:700;padding:10px 20px;border-radius:10px;
+      cursor:pointer;transition:all .18s;
+    }
+    .btn-save:hover { opacity:.88; }
+    .btn-save:disabled { opacity:.5;cursor:not-allowed; }
+    .btn-cancel {
+      display:flex;align-items:center;gap:7px;
+      background:var(--surface2);border:1px solid var(--border2);
+      color:var(--text2);font-family:'Instrument Sans',sans-serif;
+      font-size:.85rem;font-weight:600;padding:10px 18px;border-radius:10px;
+      cursor:pointer;transition:all .18s;
+    }
+    .btn-cancel:hover { background:var(--surface);color:var(--text); }
+
+    /* ── MAIN GRID ── */
+    .settings-grid { display:grid;grid-template-columns:280px 1fr;gap:24px; }
+
+    /* ── LEFT CARD ── */
+    .profile-card {
+      background:var(--surface);border:1px solid var(--border2);border-radius:16px;
+      padding:28px 20px;display:flex;flex-direction:column;align-items:center;gap:12px;
+      text-align:center;position:sticky;top:84px;height:fit-content;
+    }
+    .profile-avatar {
+      width:88px;height:88px;border-radius:50%;
+      background:var(--accent);color:var(--accent-text);
+      display:flex;align-items:center;justify-content:center;
+      font-family:'JetBrains Mono',monospace;font-size:1.8rem;font-weight:700;
+      border:3px solid var(--accent-glow);overflow:hidden;position:relative;
+    }
+    .profile-avatar img { width:100%;height:100%;object-fit:cover;border-radius:50%; }
+    .google-badge {
+      position:absolute;bottom:2px;right:2px;
+      width:20px;height:20px;border-radius:50%;
+      background:#fff;display:flex;align-items:center;justify-content:center;
+      border:2px solid var(--surface);
+    }
+    .profile-name { font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:1.05rem;color:var(--text); }
+    .profile-email { font-size:.76rem;color:var(--muted2);font-family:'JetBrains Mono',monospace;display:flex;align-items:center;gap:5px; }
+    .profile-link {
+      color:var(--accent);font-size:.8rem;font-weight:600;text-decoration:none;
+      display:flex;align-items:center;gap:5px;
+    }
+    .profile-link:hover { opacity:.8; }
+    .divider { width:100%;height:1px;background:var(--border); }
+    .stat-row { display:flex;justify-content:space-between;width:100%;font-size:.8rem; }
+    .stat-row-label { color:var(--muted2);font-family:'JetBrains Mono',monospace; }
+    .stat-row-val { color:var(--text);font-weight:700; }
+
+    /* ── RIGHT CARD ── */
+    .info-card {
+      background:var(--surface);border:1px solid var(--border2);border-radius:16px;
+      overflow:hidden;
+    }
+    .info-card-header {
+      display:flex;align-items:center;gap:14px;padding:22px 26px;
+      border-bottom:1px solid var(--border);background:var(--surface2);
+    }
+    .info-icon {
+      width:38px;height:38px;border-radius:10px;background:var(--accent-faint);
+      border:1px solid var(--accent-glow);display:flex;align-items:center;justify-content:center;
+      color:var(--accent);flex-shrink:0;
+    }
+    .info-card-title { font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:1rem;color:var(--text); }
+    .info-card-sub { font-size:.78rem;color:var(--muted2);margin-top:2px; }
+    .info-body { padding:24px 26px;display:grid;grid-template-columns:1fr 1fr;gap:22px; }
+    .info-body.full { grid-template-columns:1fr; }
+
+    .field { display:flex;flex-direction:column;gap:6px; }
+    .field.span2 { grid-column:span 2; }
+    .field-label {
+      font-family:'JetBrains Mono',monospace;font-size:.63rem;
+      letter-spacing:.12em;text-transform:uppercase;color:var(--muted2);
+      display:flex;align-items:center;gap:6px;
+    }
+    .field-label svg { opacity:.6; }
+    .field-value { font-size:.9rem;color:var(--text);font-weight:500;padding:2px 0;min-height:22px; }
+    .field-empty { font-size:.88rem;color:var(--muted);font-style:italic; }
+    .field-input {
+      background:var(--input-bg);border:1px solid var(--border2);border-radius:9px;
+      color:var(--text);font-family:'Instrument Sans',sans-serif;font-size:.88rem;
+      padding:10px 14px;outline:none;transition:border-color .2s;width:100%;
+    }
+    .field-input:focus { border-color:var(--accent); }
+    .field-input::placeholder { color:var(--muted); }
+    .field-input[disabled] { opacity:.5;cursor:not-allowed; }
+    .field-hint { font-size:.72rem;color:var(--muted2);font-family:'JetBrains Mono',monospace; }
+    .field-textarea {
+      background:var(--input-bg);border:1px solid var(--border2);border-radius:9px;
+      color:var(--text);font-family:'Instrument Sans',sans-serif;font-size:.88rem;
+      padding:10px 14px;outline:none;transition:border-color .2s;width:100%;
+      resize:vertical;min-height:100px;
+    }
+    .field-textarea:focus { border-color:var(--accent); }
+    .field-textarea::placeholder { color:var(--muted); }
+
+    /* ── TOAST ── */
+    .toast {
+      position:fixed;bottom:28px;right:28px;z-index:9999;
+      display:flex;align-items:center;gap:10px;
+      padding:12px 20px;border-radius:10px;
+      font-size:.85rem;font-weight:600;font-family:'Instrument Sans',sans-serif;
+      box-shadow:0 8px 32px rgba(0,0,0,.4);
+      transform:translateY(80px);opacity:0;
+      transition:all .3s cubic-bezier(.34,1.56,.64,1);
+      pointer-events:none;
+    }
+    .toast.show { transform:translateY(0);opacity:1; }
+    .toast.success { background:var(--accent);color:var(--accent-text); }
+    .toast.error { background:#ff5f5f;color:#fff; }
+
+    /* ── LOADING STATE ── */
+    @keyframes shimmer { 0%{opacity:.4}50%{opacity:.8}100%{opacity:.4} }
+    .skel { background:var(--surface2);border-radius:8px;animation:shimmer 1.5s infinite; }
+
+    /* ── NOT AUTHED ── */
+    .gate { text-align:center;padding:80px 20px; }
+    .gate h2 { font-size:1.6rem;font-weight:800;font-family:'Plus Jakarta Sans',sans-serif;margin-bottom:12px; }
+    .gate p { color:var(--muted2);font-size:.9rem;margin-bottom:24px; }
+    .gate a { display:inline-block;background:var(--accent);color:var(--accent-text);font-weight:700;padding:12px 28px;border-radius:10px;text-decoration:none;font-size:.9rem; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="/" class="logo">OVERFIT</a>
+  <div class="nav-center">
+    <a href="/problems" class="nav-link">Problems</a>
+    <a href="/leaderboard" class="nav-link">Leaderboard</a>
+  </div>
+  <div class="nav-right">
+    <a href="/login" class="btn-ghost" id="nav-signin">Sign in</a>
+    <div class="hbg-wrap">
+      <div class="hamburger" id="hbg" onclick="toggleThemeMenu()">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </div>
+      <div class="theme-panel" id="tp">
+        <span class="tp-label">Theme</span>
+        <div class="tp-option" data-t="black" onclick="pickTheme('black')"><div class="tp-swatch sw-black"></div><span class="tp-name">Dark</span><span class="tp-sub">green</span></div>
+        <div class="tp-option" data-t="white" onclick="pickTheme('white')"><div class="tp-swatch sw-white"></div><span class="tp-name">Light</span><span class="tp-sub">warm</span></div>
+      </div>
+    </div>
+    <div id="nav-user-pill" style="display:none;position:relative;">
+      <div class="user-pill" onclick="toggleDD()">
+        <div class="avatar" id="nav-avatar"></div>
+        <span id="nav-username" style="font-size:.83rem;color:var(--text)"></span>
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="user-dd" id="u-dd">
+        <div class="dd-item" id="dd-profile"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profile</div>
+        <div class="dd-item" onclick="location.href='/settings'"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Settings</div>
+        <div class="dd-sep"></div>
+        <div class="dd-item danger" onclick="doLogout()">Sign out</div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div class="page" id="main-page">
+  <!-- gated until loaded -->
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── Theme ──
+const THEME = localStorage.getItem('theme') || 'black';
+document.documentElement.setAttribute('data-theme', THEME);
+function pickTheme(t) { localStorage.setItem('theme',t); document.documentElement.setAttribute('data-theme',t); document.getElementById('tp').classList.remove('open'); }
+function toggleThemeMenu() { document.getElementById('tp').classList.toggle('open'); }
+document.addEventListener('click', e => { if (!e.target.closest('.hbg-wrap')) document.getElementById('tp')?.classList.remove('open'); });
+
+// ── Toast ──
+function showToast(msg, type='success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = `toast ${type} show`;
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ── State ──
+let currentUser = null;
+let editMode = false;
+let saving = false;
+
+function esc(s) { const d=document.createElement('div'); d.textContent=s||''; return d.innerHTML; }
+
+// ── Nav ──
+(async () => {
+  try {
+    const r = await fetch('/api/auth/me');
+    if (!r.ok) { showGate(); return; }
+    currentUser = await r.json();
+    document.getElementById('nav-signin').style.display = 'none';
+    document.getElementById('nav-user-pill').style.display = 'block';
+    const el = document.getElementById('nav-avatar');
+    if (currentUser.avatar) {
+      const img = document.createElement('img'); img.src = currentUser.avatar;
+      img.onerror = () => { el.innerHTML=''; el.textContent = currentUser.username.slice(0,2).toUpperCase(); };
+      el.appendChild(img);
+    } else { el.textContent = currentUser.username.slice(0,2).toUpperCase(); }
+    document.getElementById('nav-username').textContent = currentUser.username;
+    document.getElementById('dd-profile').onclick = () => location.href = `/profile/${currentUser.username}`;
+    renderPage();
+  } catch { showGate(); }
+})();
+
+function toggleDD() { document.getElementById('u-dd')?.classList.toggle('open'); }
+document.addEventListener('click', e => { if (!e.target.closest('#nav-user-pill')) document.getElementById('u-dd')?.classList.remove('open'); });
+async function doLogout() { await fetch('/api/auth/logout',{method:'POST'}); location.href='/'; }
+
+function showGate() {
+  document.getElementById('main-page').innerHTML = `
+    <div class="gate">
+      <h2>Sign in required</h2>
+      <p>You need to be signed in to view your account settings.</p>
+      <a href="/login">Sign In</a>
+    </div>`;
+}
+
+// ── Render ──
+function renderPage() {
+  const u = currentUser;
+  const isGoogle = !!u.googleId;
+  const avatarHtml = u.avatar
+    ? `<img src="${esc(u.avatar)}" alt="" onerror="this.parentNode.innerHTML='${u.username.slice(0,2).toUpperCase()}'">`
+    : u.username.slice(0,2).toUpperCase();
+
+  document.getElementById('main-page').innerHTML = `
+    <div class="page-header">
+      <div>
+        <div class="page-title">Account Settings</div>
+        <div class="page-subtitle">Manage your personal information and preferences</div>
+      </div>
+      <div class="header-actions" id="header-actions">
+        ${renderHeaderActions()}
+      </div>
+    </div>
+
+    <div class="settings-grid">
+      <!-- LEFT -->
+      <div class="profile-card">
+        <div class="profile-avatar">
+          ${avatarHtml}
+          ${isGoogle ? `<div class="google-badge"><svg width="12" height="12" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg></div>` : ''}
+        </div>
+        <div class="profile-name">${esc(u.fullName || u.username)}</div>
+        <div class="profile-email">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          ${esc(u.email)}
+        </div>
+        <a href="/profile/${esc(u.username)}" class="profile-link">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          View Public Profile
+        </a>
+        <div class="divider"></div>
+        <div class="stat-row"><span class="stat-row-label">Points</span><span class="stat-row-val">${u.points}</span></div>
+        <div class="stat-row"><span class="stat-row-label">Solved</span><span class="stat-row-val">${u.solvedProblems?.length || 0}</span></div>
+        <div class="stat-row"><span class="stat-row-label">Username</span><span class="stat-row-val">@${esc(u.username)}</span></div>
+        <div class="stat-row"><span class="stat-row-label">Joined</span><span class="stat-row-val">${new Date(u.createdAt).toLocaleDateString('en',{month:'short',year:'numeric'})}</span></div>
+      </div>
+
+      <!-- RIGHT -->
+      <div class="info-card" id="info-card">
+        <div class="info-card-header">
+          <div class="info-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </div>
+          <div>
+            <div class="info-card-title">Basic Information</div>
+            <div class="info-card-sub">Your personal details</div>
+          </div>
+        </div>
+        <div class="info-body" id="info-body">
+          ${renderFields()}
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderHeaderActions() {
+  if (editMode) {
+    return `
+      <button class="btn-cancel" onclick="cancelEdit()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        Cancel
+      </button>
+      <button class="btn-save" id="save-btn" onclick="saveChanges()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        Save Changes
+      </button>`;
+  }
+  return `
+    <button class="btn-edit" onclick="startEdit()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      Edit Profile
+    </button>`;
+}
+
+function val(f) { return esc(currentUser[f] || ''); }
+function empty(f) { return !currentUser[f]; }
+
+function renderFields() {
+  if (!editMode) {
+    // View mode
+    return `
+      <div class="field">
+        <div class="field-label">Full Name</div>
+        ${empty('fullName') ? `<div class="field-empty">Not specified</div>` : `<div class="field-value">${val('fullName')}</div>`}
+      </div>
+      <div class="field">
+        <div class="field-label">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          Email
+        </div>
+        <div class="field-value">${esc(currentUser.email)}</div>
+      </div>
+      <div class="field">
+        <div class="field-label">Gender</div>
+        ${empty('gender') ? `<div class="field-empty">Not specified</div>` : `<div class="field-value">${val('gender')}</div>`}
+      </div>
+      <div class="field">
+        <div class="field-label">Birthday</div>
+        ${empty('birthday') ? `<div class="field-empty">Not specified</div>` : `<div class="field-value">${val('birthday')}</div>`}
+      </div>
+      <div class="field">
+        <div class="field-label">Location</div>
+        ${empty('location') ? `<div class="field-empty">Not specified</div>` : `<div class="field-value">${val('location')}</div>`}
+      </div>
+      <div class="field">
+        <div class="field-label">Country</div>
+        ${empty('country') ? `<div class="field-empty">Not specified</div>` : `<div class="field-value">${val('country')}</div>`}
+      </div>
+      <div class="field span2">
+        <div class="field-label">College / University</div>
+        ${empty('college') ? `<div class="field-empty">Not specified</div>` : `<div class="field-value">${val('college')}</div>`}
+      </div>
+      <div class="field span2">
+        <div class="field-label">Bio</div>
+        ${empty('bio') ? `<div class="field-empty">No bio provided</div>` : `<div class="field-value" style="white-space:pre-wrap;line-height:1.55">${val('bio')}</div>`}
+      </div>`;
+  }
+
+  // Edit mode
+  return `
+    <div class="field">
+      <label class="field-label" for="f-fullName">Full Name</label>
+      <input class="field-input" id="f-fullName" placeholder="e.g., Alex Johnson" value="${val('fullName')}">
+    </div>
+    <div class="field">
+      <div class="field-label">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        Email
+      </div>
+      <input class="field-input" value="${esc(currentUser.email)}" disabled>
+      <div class="field-hint">Email cannot be changed</div>
+    </div>
+    <div class="field">
+      <label class="field-label" for="f-gender">Gender</label>
+      <input class="field-input" id="f-gender" placeholder="e.g., Male, Female, Other" value="${val('gender')}">
+    </div>
+    <div class="field">
+      <label class="field-label" for="f-birthday">Birthday</label>
+      <input class="field-input" id="f-birthday" type="date" value="${val('birthday')}">
+    </div>
+    <div class="field">
+      <label class="field-label" for="f-location">Location</label>
+      <input class="field-input" id="f-location" placeholder="e.g., Mumbai, India" value="${val('location')}">
+    </div>
+    <div class="field">
+      <label class="field-label" for="f-country">Country</label>
+      <input class="field-input" id="f-country" placeholder="e.g., India" value="${val('country')}">
+    </div>
+    <div class="field span2">
+      <label class="field-label" for="f-college">College / University</label>
+      <input class="field-input" id="f-college" placeholder="e.g., IIT Delhi" value="${val('college')}">
+    </div>
+    <div class="field span2">
+      <label class="field-label" for="f-bio">Bio <span style="font-weight:400;opacity:.6">(max 300 chars)</span></label>
+      <textarea class="field-textarea" id="f-bio" placeholder="Tell the community about yourself, your interests, and your ML goals...">${val('bio')}</textarea>
+    </div>`;
+}
+
+function startEdit() {
+  editMode = true;
+  document.getElementById('header-actions').innerHTML = renderHeaderActions();
+  document.getElementById('info-body').innerHTML = renderFields();
+  document.getElementById('f-fullName')?.focus();
+}
+
+function cancelEdit() {
+  editMode = false;
+  document.getElementById('header-actions').innerHTML = renderHeaderActions();
+  document.getElementById('info-body').innerHTML = renderFields();
+}
+
+async function saveChanges() {
+  if (saving) return;
+  saving = true;
+  const btn = document.getElementById('save-btn');
+  if (btn) { btn.disabled = true; btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="animation:spin .7s linear infinite"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg> Saving…'; }
+
+  const payload = {};
+  ['fullName','gender','birthday','location','country','college'].forEach(f => {
+    const el = document.getElementById(`f-${f}`);
+    if (el) payload[f] = el.value;
+  });
+  const bioEl = document.getElementById('f-bio');
+  if (bioEl) payload.bio = bioEl.value;
+
+  try {
+    const r = await fetch('/api/profile', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (!r.ok) throw new Error('Save failed');
+    const data = await r.json();
+    // Merge updates into currentUser
+    Object.assign(currentUser, payload);
+    editMode = false;
+    saving = false;
+    document.getElementById('header-actions').innerHTML = renderHeaderActions();
+    document.getElementById('info-body').innerHTML = renderFields();
+    // Update left card name
+    document.querySelector('.profile-name').textContent = currentUser.fullName || currentUser.username;
+    showToast('Profile saved successfully');
+  } catch(e) {
+    saving = false;
+    if (btn) { btn.disabled = false; btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Save Changes'; }
+    showToast('Failed to save. Try again.', 'error');
+  }
+}
+
+// Prevent accidental nav away while editing
+window.addEventListener('beforeunload', e => { if (editMode) { e.preventDefault(); e.returnValue = ''; } });
+</script>
+</body>
+</html>

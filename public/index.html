@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="black">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OVERFIT — Learn ML Through Code</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@300;400;500;600&family=Instrument+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+  [data-theme="black"] {
+    --bg:           #000000;
+    --bg2:          #040607;
+    --surface:      #0a0f14;
+    --surface2:     #0f161c;
+    --border:       rgba(255,255,255,0.07);
+    --border2:      rgba(255,255,255,0.13);
+    --text:         #f0f4f8;
+    --text2:        #b8c5ce;
+    --muted:        #3a4f60;
+    --muted2:       #607888;
+    --accent:       #00ff88;
+    --accent-glow:  rgba(0,255,136,0.18);
+    --accent-faint: rgba(0,255,136,0.07);
+    --accent-text:  #001a0c;
+    --nav-bg:       rgba(0,0,0,0.92);
+    --dot-base:     rgba(255,255,255,0.18);
+    --dot-active:   rgba(255,255,255,0.85);
+    --card-bg:      rgba(8,8,8,0.72);
+    --card-border:  rgba(255,255,255,0.06);
+    --card-shadow:  0 4px 40px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.04), inset 0 0 0 1px rgba(255,255,255,0.03);
+    --card-hover-border: rgba(255,255,255,0.18);
+    --code-bg:      rgba(3,3,3,0.55);
+    --code-border:  rgba(255,255,255,0.07);
+    --html-bg:      #000000;
+  }
+  [data-theme="white"] {
+    --bg:           #f5f3f0;
+    --bg2:          #edeae5;
+    --surface:      #ffffff;
+    --surface2:     #f0ece7;
+    --border:       rgba(0,0,0,0.08);
+    --border2:      rgba(0,0,0,0.15);
+    --text:         #0d1015;
+    --text2:        #2e3844;
+    --muted:        #8a9299;
+    --muted2:       #5a6874;
+    --accent:       #6d001a;
+    --accent-glow:  rgba(109,0,26,0.14);
+    --accent-faint: rgba(109,0,26,0.06);
+    --accent-text:  #ffffff;
+    --nav-bg:       rgba(245,243,240,0.95);
+    --dot-base:     rgba(0,0,0,0.15);
+    --dot-active:   rgba(109,0,26,0.7);
+    --card-bg:      rgba(255,255,255,0.72);
+    --card-border:  rgba(0,0,0,0.09);
+    --card-shadow:  0 4px 24px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.9);
+    --card-hover-border: rgba(0,0,0,0.2);
+    --code-bg:      rgba(255,255,255,0.75);
+    --code-border:  rgba(0,0,0,0.1);
+    --html-bg:      #f5f3f0;
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; background: var(--html-bg, #000); transition: background 0.4s; }
+  body {
+    background: transparent;
+    color: var(--text);
+    font-family: 'Instrument Sans', sans-serif;
+    overflow-x: hidden;
+    transition: color 0.4s;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 500; height: 60px;
+    display: grid; grid-template-columns: 1fr auto 1fr;
+    align-items: center; padding: 0 40px;
+    background: transparent; border-bottom: none;
+    transition: background 0.4s;
+  }
+
+  .logo {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 400; font-size: 1.5rem;
+    letter-spacing: -0.03em;
+    color: #ffffff;
+    text-decoration: none; justify-self: start;
+    transition: opacity 0.3s;
+  }
+  .logo:hover { opacity: 0.75; }
+  .logo em { color: #ffffff; font-style: normal; font-weight: 400; }
+
+  /* White theme: logo adapts to dark text */
+  [data-theme="white"] .logo { color: var(--text); }
+  [data-theme="white"] .logo em { color: var(--text); }
+
+  .nav-center { display: flex; align-items: center; gap: 2px; }
+  .nav-link {
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 1rem; font-weight: 600;
+    padding: 8px 18px; border-radius: 999px;
+    transition: all 0.18s;
+  }
+  .nav-link:hover { color: var(--text); background: var(--accent-faint); }
+  [data-theme="white"] .nav-link { color: var(--text2); }
+
+  .nav-right { display: flex; align-items: center; gap: 10px; justify-self: end; }
+
+  .btn-ghost {
+    --mx: 50%; --my: 50%;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.18);
+    color: #ffffff; padding: 7px 18px; border-radius: 999px;
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.85rem; font-weight: 600;
+    cursor: pointer; transition: border-color 0.3s, color 0.3s;
+    text-decoration: none; display: inline-block;
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+    position: relative; overflow: hidden;
+  }
+  .btn-ghost::before {
+    content: ''; position: absolute; inset: 0; border-radius: 999px;
+    background: radial-gradient(circle at var(--mx) var(--my),
+      rgba(255,255,255,0.28) 0%, rgba(255,255,255,0.08) 40%, transparent 70%);
+    opacity: 0; transition: opacity 0.3s; pointer-events: none;
+  }
+  .btn-ghost:hover { border-color: rgba(255,255,255,0.35); }
+  .btn-ghost:hover::before { opacity: 1; }
+  [data-theme="white"] .btn-ghost {
+    background: rgba(0,0,0,0.05);
+    border-color: rgba(0,0,0,0.14);
+    color: var(--text2);
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  }
+  [data-theme="white"] .btn-ghost::before {
+    background: radial-gradient(circle at var(--mx) var(--my),
+      rgba(0,0,0,0.07) 0%, rgba(0,0,0,0.02) 40%, transparent 70%);
+  }
+  [data-theme="white"] .btn-ghost:hover { border-color: rgba(0,0,0,0.24); color: var(--text); }
+
+  .btn-filled {
+    background: var(--accent); color: var(--accent-text);
+    padding: 7px 18px; border-radius: 999px; border: none;
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.85rem; font-weight: 700;
+    cursor: pointer; transition: all 0.2s;
+    text-decoration: none; display: inline-block;
+  }
+  .btn-filled:hover { filter: brightness(1.1); box-shadow: 0 4px 20px var(--accent-glow); }
+
+  .hbg-wrap { position: relative; }
+  .hamburger {
+    --mx: 50%; --my: 50%;
+    width: auto; height: auto; padding: 7px 14px;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.18); border-radius: 999px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+    transition: border-color 0.3s; position: relative; overflow: hidden;
+  }
+  .hamburger::before {
+    content: ''; position: absolute; inset: 0; border-radius: 999px;
+    background: radial-gradient(circle at var(--mx) var(--my),
+      rgba(255,255,255,0.28) 0%, rgba(255,255,255,0.08) 40%, transparent 70%);
+    opacity: 0; transition: opacity 0.3s; pointer-events: none;
+  }
+  .hamburger:hover { border-color: rgba(255,255,255,0.35); }
+  .hamburger:hover::before { opacity: 1; }
+  .hamburger svg { stroke: var(--text2); transition: stroke 0.2s; position: relative; z-index: 1; }
+  .hamburger.open svg { stroke: var(--accent); }
+  [data-theme="white"] .hamburger {
+    background: rgba(0,0,0,0.05); border-color: rgba(0,0,0,0.14);
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  }
+  [data-theme="white"] .hamburger::before {
+    background: radial-gradient(circle at var(--mx) var(--my),
+      rgba(0,0,0,0.07) 0%, rgba(0,0,0,0.02) 40%, transparent 70%);
+  }
+
+  .theme-panel {
+    position: absolute; top: calc(100% + 8px); right: 0;
+    background: var(--surface); border: 1px solid var(--border2);
+    border-radius: 12px; padding: 12px 14px; min-width: 175px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    opacity: 0; pointer-events: none;
+    transform: translateY(-6px) scale(0.97);
+    transition: opacity 0.18s, transform 0.18s cubic-bezier(0.16,1,0.3,1);
+    z-index: 600;
+  }
+  [data-theme="white"] .theme-panel { box-shadow: 0 12px 40px rgba(0,0,0,0.14); }
+  .theme-panel.open { opacity: 1; pointer-events: all; transform: translateY(0) scale(1); }
+  .tp-label { font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; display: block; }
+  .tp-option { display: flex; align-items: center; gap: 10px; padding: 8px 9px; border-radius: 8px; cursor: pointer; transition: background 0.15s; margin-bottom: 2px; }
+  .tp-option:last-child { margin-bottom: 0; }
+  .tp-option:hover { background: var(--surface2); }
+  .tp-option.active { background: var(--accent-faint); }
+  .tp-option.active .tp-name { color: var(--accent); }
+  .tp-swatch { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid transparent; flex-shrink: 0; transition: border-color 0.2s; }
+  .tp-option.active .tp-swatch { border-color: var(--accent); }
+  .sw-black    { background: #111; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.12); }
+  .sw-white    { background: #f0ede9; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.12); }
+  .tp-name { font-size: 0.83rem; font-weight: 600; color: var(--text2); }
+  .tp-sub  { font-size: 0.68rem; color: var(--muted); font-family: 'JetBrains Mono', monospace; margin-left: auto; }
+
+  /* HERO */
+  .hero {
+    position: relative; width: 100%; height: 100vh; min-height: 700px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 60px 24px 0; overflow: hidden;
+    z-index: 3;
+  }
+  #dot-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; display: block; }
+  .hero-content { position: relative; z-index: 10; display: flex; flex-direction: column; align-items: center; }
+
+  .hero-fade-top {
+    position: absolute; top: 0; left: 0; right: 0; height: 120px;
+    background: linear-gradient(to bottom, #000000 0%, rgba(0,0,0,0.6) 55%, transparent 100%);
+    z-index: 3; pointer-events: none; transition: background 0.4s;
+  }
+  [data-theme="white"] .hero-fade-top {
+    background: linear-gradient(to bottom, var(--bg) 0%, rgba(245,243,240,0.6) 55%, transparent 100%);
+  }
+
+  .hero-fade {
+    position: absolute; bottom: 0; left: 0; right: 0; height: 35%;
+    background: linear-gradient(to top, var(--bg) 0%, transparent 100%);
+    z-index: 3; pointer-events: none; transition: background 0.4s;
+  }
+
+  .hero-title {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 800; font-size: clamp(2.4rem, 5vw, 5.2rem);
+    line-height: 1.08; letter-spacing: -0.03em;
+    color: var(--text); margin-bottom: 24px;
+  }
+  .hero-title .accent { color: var(--accent); }
+
+  .hero-sub {
+    max-width: 500px; color: rgba(255,255,255,0.85);
+    font-size: 1.05rem; line-height: 1.75; margin-bottom: 38px;
+  }
+  [data-theme="white"] .hero-sub { color: var(--text2); }
+
+  .hero-cta { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: center; margin-bottom: 52px; }
+
+  .btn-hero {
+    background: var(--accent); color: var(--accent-text);
+    padding: 14px 34px; border-radius: 999px; border: none;
+    font-family: 'Plus Jakarta Sans', 'Instrument Sans', sans-serif;
+    font-size: 1rem; font-weight: 700; letter-spacing: 0.01em;
+    cursor: pointer; transition: all 0.25s;
+    text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+  }
+  .btn-hero:hover { filter: brightness(1.08); box-shadow: 0 8px 40px var(--accent-glow); transform: translateY(-2px); }
+
+  .btn-hero-outline {
+    --mx: 50%; --my: 50%;
+    background: rgba(15,15,15,0.7); color: #ffffff;
+    padding: 14px 34px; border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.14);
+    font-family: 'Plus Jakarta Sans', 'Instrument Sans', sans-serif;
+    font-size: 1rem; font-weight: 600;
+    cursor: pointer; transition: border-color 0.3s, transform 0.25s, box-shadow 0.25s;
+    text-decoration: none; display: inline-block;
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    position: relative; overflow: hidden;
+  }
+  .btn-hero-outline::before {
+    content: ''; position: absolute; inset: 0; border-radius: 999px;
+    background: radial-gradient(circle at var(--mx) var(--my),
+      rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.06) 45%, transparent 70%);
+    opacity: 0; transition: opacity 0.3s; pointer-events: none;
+  }
+  .btn-hero-outline:hover { border-color: rgba(255,255,255,0.32); transform: translateY(-2px); box-shadow: 0 10px 36px rgba(0,0,0,0.55); }
+  .btn-hero-outline:hover::before { opacity: 1; }
+
+  /* Chips */
+  .hero-chips {
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(0,0,0,0.25);
+    backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+    border-radius: 999px; border: 1px solid rgba(255,255,255,0.08);
+    padding: 5px 6px; box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    position: relative;
+  }
+  [data-theme="white"] .hero-chips {
+    background: rgba(0,0,0,0.12);
+    border-color: rgba(0,0,0,0.1);
+  }
+
+  .chip {
+    --mx: 50%; --my: 50%;
+    display: flex; align-items: center; gap: 8px;
+    padding: 12px 22px; border-radius: 999px;
+    background: rgba(0,0,0,0.30);
+    border: 1px solid rgba(255,255,255,0.08);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    font-size: 0.87rem; cursor: pointer;
+    transition: background 0.3s, border-color 0.3s, box-shadow 0.3s;
+    position: relative; overflow: hidden;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+  }
+  .chip::before {
+    content: ''; position: absolute; inset: 0; border-radius: 999px;
+    background: radial-gradient(circle at var(--mx) var(--my),
+      rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.04) 42%, transparent 68%);
+    opacity: 0; transition: opacity 0.3s; pointer-events: none;
+  }
+  .chip:hover { background: rgba(0,0,0,0.60); border-color: rgba(255,255,255,0.18); box-shadow: 0 4px 20px rgba(0,0,0,0.5); }
+  .chip:hover::before { opacity: 1; }
+  [data-theme="white"] .chip {
+    background: rgba(0,0,0,0.22);
+    border-color: rgba(255,255,255,0.1);
+    color: #fff;
+  }
+  [data-theme="white"] .chip .c-bold { color: #fff; }
+  [data-theme="white"] .chip .c-dim { color: rgba(255,255,255,0.7); }
+  [data-theme="white"] .chip .c-arr { color: rgba(255,255,255,0.5); }
+  [data-theme="white"] .chip:hover { background: rgba(0,0,0,0.45); }
+  .chip a { text-decoration: none; color: inherit; display: flex; align-items: center; gap: 8px; position: relative; z-index: 1; }
+  .c-icon { color: var(--accent); font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; }
+  .c-bold { font-weight: 700; color: var(--text); font-size: 0.9rem; }
+  .c-dim  { color: var(--muted2); }
+  .c-arr  { color: var(--muted); font-size: 0.78rem; margin-left: 2px; }
+
+  .scroll-hint { position: absolute; bottom: 38px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 0; z-index: 10; animation: fadeUp 1s 1.2s ease both; }
+  .scroll-line { width: 1px; height: 38px; background: linear-gradient(to bottom, var(--accent), transparent); animation: breathe 2.8s ease-in-out infinite; }
+  @keyframes breathe { 0%,100%{opacity:.18} 50%{opacity:.85} }
+
+  /* MARQUEE */
+  .marquee-section {
+    position: relative; z-index: 3;
+    background: rgba(255,255,255,0.02);
+    backdrop-filter: blur(28px) saturate(180%);
+    -webkit-backdrop-filter: blur(28px) saturate(180%);
+    border-top: 1px solid rgba(255,255,255,0.06);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    padding: 13px 0; overflow: hidden;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.04), 0 4px 40px rgba(0,0,0,0.6);
+    transition: background 0.4s, border-color 0.4s;
+  }
+  [data-theme="white"] .marquee-section {
+    background: rgba(0,0,0,0.04);
+    border-color: rgba(0,0,0,0.08);
+    box-shadow: 0 2px 16px rgba(0,0,0,0.06);
+  }
+  .mq-track { display: flex; align-items: center; gap: 0; width: max-content; animation: mq 38s linear infinite; }
+  @keyframes mq { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+  .mpill { display: flex; align-items: center; gap: 0; font-size: 0.82rem; font-weight: 500; white-space: nowrap; background: none; border: none; color: rgba(255,255,255,0.55); }
+  [data-theme="white"] .mpill { color: rgba(0,0,0,0.45); }
+  .mpill-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); flex-shrink: 0; margin: 0 28px; }
+  .mpill-label { color: rgba(255,255,255,0.85); font-weight: 600; }
+  [data-theme="white"] .mpill-label { color: rgba(0,0,0,0.75); }
+
+  /* SCROLL REVEAL */
+  .reveal { opacity: 0; transform: translateY(16px); transition: opacity 0.6s ease, transform 0.6s ease; will-change: opacity, transform; }
+  .reveal.in { opacity: 1; transform: translateY(0); }
+  .delay-1 { transition-delay: 0.08s; } .delay-2 { transition-delay: 0.16s; }
+  .delay-3 { transition-delay: 0.24s; } .delay-4 { transition-delay: 0.32s; }
+  .delay-5 { transition-delay: 0.40s; }
+
+  /* Particle canvas — full page */
+  #particle-canvas {
+    position: fixed; top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none; z-index: 1;
+  }
+  /* Hide particle canvas on white theme — particles are white dots, invisible/ugly on light bg */
+  /* White theme: invert particle canvas so white dots become dark */
+  [data-theme="white"] #particle-canvas {
+    filter: invert(1) opacity(0.55);
+  }
+
+  .below-hero-wrapper { position: relative; z-index: 2; }
+
+  /* FEATURES */
+  .features-section { background: transparent; position: relative; z-index: 10; padding: 110px 44px; }
+  .sec-inner { max-width: 1180px; margin: 0 auto; }
+  .eyebrow { display: block; font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent); margin-bottom: 13px; }
+  .sec-title { font-family: 'Plus Jakarta Sans', sans-serif; font-size: clamp(1.8rem, 3vw, 2.7rem); font-weight: 400; letter-spacing: -0.03em; line-height: 1.1; margin-bottom: 60px; color: var(--text); }
+
+  .feat-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 18px; background: none; border: none;
+  }
+  .feat-card {
+    --mx: 50%; --my: 50%;
+    background: var(--card-bg);
+    backdrop-filter: blur(32px) saturate(180%); -webkit-backdrop-filter: blur(32px) saturate(180%);
+    border: 1px solid var(--card-border);
+    border-radius: 20px; padding: 36px 28px;
+    box-shadow: var(--card-shadow);
+    position: relative; overflow: hidden;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  .feat-card::before {
+    content: ''; position: absolute; inset: 0; border-radius: 20px;
+    background: radial-gradient(circle at var(--mx) var(--my),
+      rgba(255,255,255,0.07) 0%, rgba(255,255,255,0.015) 45%, transparent 70%);
+    opacity: 0; transition: opacity 0.3s; pointer-events: none;
+  }
+  /* White theme: light glass shine */
+  [data-theme="white"] .feat-card::before {
+    background: radial-gradient(circle at var(--mx) var(--my),
+      rgba(109,0,26,0.06) 0%, rgba(109,0,26,0.01) 45%, transparent 70%);
+  }
+  .feat-card:hover { border-color: var(--card-hover-border); }
+  [data-theme="black"] .feat-card:hover { box-shadow: 0 8px 40px rgba(0,0,0,0.9), inset 0 1px 0 rgba(255,255,255,0.05); }
+  [data-theme="white"] .feat-card:hover { box-shadow: 0 8px 32px rgba(0,0,0,0.14); }
+  .feat-card:hover::before { opacity: 1; }
+
+  .feat-icon { width: 42px; height: 42px; border-radius: 10px; background: var(--accent-faint); border: 1px solid var(--accent-glow); display: flex; align-items: center; justify-content: center; margin-bottom: 18px; }
+  .feat-icon svg { width: 19px; height: 19px; stroke: var(--accent); fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .feat-title { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.98rem; font-weight: 700; margin-bottom: 9px; color: var(--text); }
+  .feat-desc { color: var(--muted2); font-size: 0.875rem; line-height: 1.7; }
+
+  /* CODE SECTION */
+  .code-section { background: transparent; border: none; padding: 88px 44px; position: relative; z-index: 10; }
+  .code-inner { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 72px; align-items: center; }
+  .code-lhs h2 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 2.2rem; font-weight: 400; letter-spacing: -0.03em; line-height: 1.1; margin-bottom: 14px; color: var(--text); }
+  .code-lhs p { color: var(--muted2); line-height: 1.75; margin-bottom: 24px; font-size: 0.94rem; }
+  .tags { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 28px; }
+  .tag { padding: 4px 10px; border-radius: 6px; font-size: 0.72rem; font-family: 'JetBrains Mono', monospace; font-weight: 500; }
+  .tag-e { background: var(--accent-faint); border: 1px solid var(--accent-glow); color: var(--accent); }
+  .tag-t { background: var(--surface); border: 1px solid var(--border); color: var(--muted2); }
+
+  .code-block {
+    background: var(--code-bg);
+    backdrop-filter: blur(40px) saturate(200%); -webkit-backdrop-filter: blur(40px) saturate(200%);
+    border: 1px solid var(--code-border);
+    border-radius: 16px; overflow: hidden;
+    box-shadow: 0 8px 56px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.06), inset 0 -1px 0 rgba(0,0,0,0.3);
+    transition: background 0.4s, border-color 0.4s;
+  }
+  [data-theme="white"] .code-block {
+    box-shadow: 0 4px 32px rgba(0,0,0,0.1), 0 1px 4px rgba(0,0,0,0.06);
+  }
+
+  .code-bar {
+    display: flex; align-items: center; gap: 6px; padding: 12px 16px;
+    background: rgba(0,0,0,0.15);
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  [data-theme="white"] .code-bar {
+    background: rgba(0,0,0,0.06);
+    border-bottom: 1px solid rgba(0,0,0,0.08);
+  }
+  .wd { width: 11px; height: 11px; border-radius: 50%; }
+  .wr{background:#ff5f57} .wy{background:#ffbd2e} .wg{background:#28c940}
+  .code-fname { margin-left: 8px; font-family: 'JetBrains Mono', monospace; font-size: 0.73rem; color: #526070; }
+  .code-body { padding: 20px 22px; font-family: 'JetBrains Mono', monospace; font-size: 0.77rem; line-height: 1.9; overflow-x: auto; color: #b8c8d4; }
+  /* On white theme the code colours stay dark (it's a terminal style block) but body gets slight tint adjustment */
+  [data-theme="white"] .code-body { color: #9eb0bc; }
+  .ck{color:#c792ea} .cf{color:#82aaff} .cs{color:#c3e88d} .cc{color:#485860} .cn{color:#f78c6c} .ci{color:#89ddff}
+  /* White theme: dark, readable syntax colours */
+  [data-theme="white"] .code-body { color: #2c3e50; }
+  [data-theme="white"] .ck { color: #7c3aed; }
+  [data-theme="white"] .cf { color: #1d4ed8; }
+  [data-theme="white"] .cs { color: #166534; }
+  [data-theme="white"] .cc { color: #6b7280; }
+  [data-theme="white"] .cn { color: #b45309; }
+  [data-theme="white"] .ci { color: #0369a1; }
+
+  /* FOOTER */
+  footer { background: transparent; border-top: 1px solid var(--border); padding: 36px 44px; display: flex; align-items: center; justify-content: space-between; position: relative; z-index: 10; transition: border-color 0.4s; }
+  .footer-logo { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 400; font-size: 1.1rem; letter-spacing: -0.03em; color: var(--text); }
+  .footer-txt { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--muted); }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp { from{opacity:0;transform:translateY(28px)} to{opacity:1;transform:translateY(0)} }
+  .a1 { animation: fadeUp 0.85s 0.05s cubic-bezier(0.16,1,0.3,1) both; }
+  .a2 { animation: fadeUp 0.85s 0.18s cubic-bezier(0.16,1,0.3,1) both; }
+  .a3 { animation: fadeUp 0.85s 0.30s cubic-bezier(0.16,1,0.3,1) both; }
+  .a4 { animation: fadeUp 0.85s 0.42s cubic-bezier(0.16,1,0.3,1) both; }
+
+  .grain { position: fixed; inset: 0; z-index: 400; pointer-events: none; opacity: 0.018; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.78' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  [data-theme="white"] .grain { opacity: 0.01; }
+
+  @media (max-width: 920px) {
+    nav { padding: 0 18px; grid-template-columns: 1fr auto; }
+    .nav-center { display: none; }
+    .feat-grid { grid-template-columns: 1fr; }
+    .code-inner { grid-template-columns: 1fr; gap: 40px; }
+    .hero-chips { flex-direction: column; border-radius: 20px; padding: 6px; }
+    .chip { width: 100%; justify-content: center; border-radius: 14px; }
+    footer { flex-direction: column; gap: 10px; text-align: center; }
+    .features-section, .code-section { padding: 72px 20px; }
+  }
+
+  /* User pill on homepage */
+  .user-pill-index {
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 50%; width: 32px; height: 32px; padding: 0;
+    cursor: pointer; transition: all 0.2s;
+    backdrop-filter: blur(14px); overflow: hidden;
+  }
+  .user-pill-index:hover { border-color: rgba(255,255,255,0.35); }
+  [data-theme="white"] .user-pill-index { background:rgba(0,0,0,0.05); border-color:rgba(0,0,0,0.14); color:var(--text2); }
+  </style>
+</head>
+<body>
+
+<div class="grain"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="/" class="logo">OVERFIT</a>
+
+  <div class="nav-center">
+    <a href="#" onclick="goSolve();return false;" class="nav-link">Problems</a>
+    <a href="/leaderboard" class="nav-link">Leaderboard</a>
+  </div>
+
+  <div class="nav-right">
+    <a href="/login" class="btn-ghost" id="nav-signin">Sign in</a>
+    <a href="/login?tab=register" class="btn-filled" id="nav-getstarted">Get Started</a>
+    <div class="hbg-wrap">
+      <div class="hamburger" id="hbg" onclick="toggleMenu()">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      </div>
+      <div class="theme-panel" id="tp">
+        <span class="tp-label">Theme</span>
+        <div class="tp-option" data-t="black" onclick="pickTheme('black')">
+          <div class="tp-swatch sw-black"></div>
+          <span class="tp-name">Dark</span><span class="tp-sub">green</span>
+        </div>
+        <div class="tp-option" data-t="white" onclick="pickTheme('white')">
+          <div class="tp-swatch sw-white"></div>
+          <span class="tp-name">Light</span><span class="tp-sub">warm</span>
+        </div>
+      </div>
+    </div>
+    <div id="nav-user-pill" style="display:none;position:relative;" >
+      <div class="user-pill-index" onclick="toggleUserDD()">
+        <div id="nav-avatar" style="width:100%;height:100%;border-radius:50%;background:var(--accent);color:var(--accent-text);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:0.72rem;overflow:hidden;"></div>
+      </div>
+      <div id="nav-user-dd" style="display:none;position:absolute;top:calc(100% + 8px);right:0;background:var(--surface);border:1px solid var(--border2);border-radius:12px;padding:6px;min-width:100%;box-shadow:0 8px 32px rgba(0,0,0,0.35);z-index:300;">
+        <div onclick="location.href='/profile/'+_indexUser?.username" style="padding:9px 12px;border-radius:8px;font-size:0.84rem;font-weight:600;color:var(--text2);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:background 0.15s;" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background=''"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profile</div>
+        <div onclick="location.href='/settings'" style="padding:9px 12px;border-radius:8px;font-size:0.84rem;font-weight:600;color:var(--text2);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:background 0.15s;" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background=''"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Settings</div>
+        <div style="height:1px;background:var(--border);margin:4px 6px;"></div>
+        <div onclick="doLogout()" style="padding:9px 12px;border-radius:8px;font-size:0.84rem;font-weight:600;color:#ff5f5f;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:background 0.15s;" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background=''">Sign out</div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <canvas id="dot-canvas"></canvas>
+  <div class="hero-fade-top"></div>
+  <div class="hero-content">
+    <h1 class="hero-title a1">Learn <span class="accent">Machine Learning</span><br/>through code</h1>
+    <p class="hero-sub a2">Implement ML algorithms from scratch. From gradients to transformers — learn the math, write the code, climb the leaderboard.</p>
+    <div class="hero-cta a3">
+      <a href="#" onclick="goSolve()" class="btn-hero">
+        Start Solving
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>
+      </a>
+      <a href="#features" class="btn-hero-outline">Explore Topics</a>
+    </div>
+    <div class="hero-chips a4">
+      <div class="chip"><a href="#" onclick="goSolve();return false;">
+        <span class="c-icon">&lt;/&gt;</span><span class="c-bold">5</span><span class="c-dim">ML Problems</span><span class="c-arr">›</span>
+      </a></div>
+      <div class="chip"><a href="#">
+        <span class="c-icon">∑</span><span class="c-bold">ML</span><span class="c-dim">Math Tracks</span><span class="c-arr">›</span>
+      </a></div>
+      <div class="chip"><a href="/leaderboard">
+        <span class="c-icon">⇡</span><span class="c-bold">Live</span><span class="c-dim">Leaderboard</span><span class="c-arr">›</span>
+      </a></div>
+    </div>
+  </div>
+  <div class="hero-fade"></div>
+  <div class="scroll-hint"><div class="scroll-line"></div></div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-section">
+  <div class="mq-track" id="mq-track"></div>
+</div>
+
+<div class="below-hero-wrapper">
+
+<!-- FEATURES -->
+<section class="features-section" id="features">
+  <div class="sec-inner">
+    <span class="eyebrow reveal">Why OVERFIT?</span>
+    <h2 class="sec-title reveal delay-1">Built for people who learn<br/>by doing</h2>
+    <div class="feat-grid reveal delay-1">
+      <div class="feat-card">
+        <div class="feat-icon"><svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div>
+        <div class="feat-title">Code-First Problems</div>
+        <div class="feat-desc">Every concept is a coding problem. No slides — just you, NumPy, and the math.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+        <div class="feat-title">Live Leaderboard</div>
+        <div class="feat-desc">Earn points, watch yourself rise. Compete with friends and classmates in real time.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon"><svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="6" y2="20"/><line x1="6" y1="4" x2="18" y2="4"/><polyline points="6 4 18 12 6 20"/></svg></div>
+        <div class="feat-title">ML Math Track</div>
+        <div class="feat-desc">Linear algebra, calculus, probability — all framed through ML applications.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon"><svg viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg></div>
+        <div class="feat-title">From Scratch</div>
+        <div class="feat-desc">No sklearn shortcuts. Implement backprop, attention, and optimizers from the ground up.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div>
+        <div class="feat-title">Visual Explanations</div>
+        <div class="feat-desc">Every problem has interactive visualizations that make the intuition click first.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></div>
+        <div class="feat-title">NumPy & PyTorch</div>
+        <div class="feat-desc">Same problem, multiple frameworks. Same math, different abstractions — your choice.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CODE PREVIEW -->
+<div class="code-section">
+  <div class="code-inner">
+    <div class="code-lhs reveal">
+      <span class="eyebrow">Problem #001 · Easy</span>
+      <h2>Implement Sigmoid<br/>from scratch</h2>
+      <p>The gateway to neural networks. Implement σ(x) in NumPy, understand saturation, and verify with real test cases.</p>
+      <div class="tags">
+        <span class="tag tag-e">Easy</span>
+        <span class="tag tag-t">Activation Functions</span>
+        <span class="tag tag-t">Neural Networks</span>
+      </div>
+      <a href="#" onclick="goSolve();return false;" class="btn-filled" style="padding:12px 26px;font-size:0.93rem;border-radius:999px;">Solve it now →</a>
+    </div>
+    <div class="code-block reveal delay-2">
+      <div class="code-bar">
+        <div class="wd wr"></div><div class="wd wy"></div><div class="wd wg"></div>
+        <span class="code-fname">sigmoid.py</span>
+      </div>
+      <div class="code-body"><pre><span class="ci">import</span> <span class="cf">numpy</span> <span class="ci">as</span> <span class="cf">np</span>
+
+<span class="ck">def</span> <span class="cf">sigmoid</span>(x):
+    <span class="cs">"""
+    σ(x) = 1 / (1 + e^(-x))
+    Maps any real number → (0, 1)
+    """</span>
+    x <span class="ci">=</span> np.<span class="cf">array</span>(x, dtype=<span class="cf">float</span>)
+    <span class="ck">return</span> <span class="cn">1</span> / (<span class="cn">1</span> + np.<span class="cf">exp</span>(-x))
+
+<span class="cc"># Test cases</span>
+<span class="cf">print</span>(sigmoid(<span class="cn">0</span>))    <span class="cc"># → 0.5</span>
+<span class="cf">print</span>(sigmoid(<span class="cn">1</span>))    <span class="cc"># → 0.7310...</span>
+<span class="cf">print</span>(sigmoid(-<span class="cn">1</span>))   <span class="cc"># → 0.2689...</span></pre></div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">OVERFIT</div>
+  <div class="footer-txt">Built for ML engineers who learn by doing</div>
+</footer>
+
+</div><!-- end below-hero-wrapper -->
+
+<script>
+/* THEME — also update html background immediately */
+let THEME = localStorage.getItem('overfit-theme') || 'black';
+applyTheme(THEME);
+function applyTheme(t) {
+  THEME = t;
+  document.documentElement.setAttribute('data-theme', t);
+  localStorage.setItem('overfit-theme', t);
+  document.querySelectorAll('.tp-option').forEach(o => o.classList.toggle('active', o.dataset.t === t));
+  // Sync html background colour so no flash
+  const bg = { black: '#000000', white: '#f5f3f0' };
+  document.documentElement.style.background = bg[t] || '#000000';
+}
+function pickTheme(t) { applyTheme(t); closeMenu(); }
+function toggleMenu() {
+  const open = document.getElementById('tp').classList.contains('open');
+  document.getElementById('hbg').classList.toggle('open', !open);
+  document.getElementById('tp').classList.toggle('open', !open);
+}
+function closeMenu() {
+  document.getElementById('hbg').classList.remove('open');
+  document.getElementById('tp').classList.remove('open');
+}
+document.addEventListener('click', e => { if (!e.target.closest('.hbg-wrap')) closeMenu(); });
+
+/* AUTH */
+async function goSolve() {
+  try { const r = await fetch('/api/auth/me'); if (r.ok) location.href = '/problems'; else location.href = '/login'; }
+  catch { location.href = '/login'; }
+}
+function toggleUserDD() {
+  const dd = document.getElementById('nav-user-dd');
+  dd.style.display = dd.style.display === 'none' ? 'block' : 'none';
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('#nav-user-pill')) { const dd = document.getElementById('nav-user-dd'); if (dd) dd.style.display = 'none'; }
+});
+async function doLogout() { await fetch('/api/auth/logout', { method: 'POST' }); location.reload(); }
+(async () => {
+  try {
+    const r = await fetch('/api/auth/me');
+    if (!r.ok) return;
+    const user = await r.json();
+    document.getElementById('nav-signin').style.display = 'none';
+    document.getElementById('nav-getstarted').style.display = 'none';
+    const _pill = document.getElementById('nav-user-pill'); _pill.style.display='flex';
+    const _un = document.getElementById('nav-username-index'); if(_un) _un.textContent = user.username;
+    window._indexUser = user;
+    const avatarEl = document.getElementById('nav-avatar');
+    if (user.avatar) {
+      const img = document.createElement('img');
+      img.src = user.avatar;
+      img.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;';
+      img.onerror = () => { avatarEl.innerHTML = ''; avatarEl.textContent = user.username.slice(0,2).toUpperCase(); };
+      avatarEl.appendChild(img);
+    } else {
+      avatarEl.textContent = user.username.slice(0,2).toUpperCase();
+    }
+  } catch {}
+})();
+
+/* MARQUEE */
+const topics = ['Loss Functions','Activation Functions','NLP','Linear Algebra','Transformers','Neural Networks','Optimization','Classic ML','Probability & Stats','Reinforcement Learning','Computer Vision','Data Processing','MLOps','Feature Engineering','Diffusion Models'];
+document.getElementById('mq-track').innerHTML =
+  [...topics, ...topics].map(t => `<div class="mpill"><span class="mpill-dot"></span><span class="mpill-label">${t}</span></div>`).join('');
+
+/* DOT GRID */
+(function() {
+  const canvas = document.getElementById('dot-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const DOT_R=2.5, GAP=28, CELL=DOT_R*2+GAP, PROX=110, SPEED_T=60, SHOCK_R=200, SHOCK_F=6, K=0.12, DAMP=0.72;
+  const GLOW_AMP=1.8, GLOW_SPEED_MIN=0.6, GLOW_SPEED_MAX=1.8;
+  const INTRO_DURATION=550, ROW_STAGGER=22;
+  const dpr = window.devicePixelRatio || 1;
+  let W, H, dots=[], mx=-9999, my=-9999, mlx=0, mly=0, mlt=0, mspd=0;
+  let lastRaf=null, elapsedMs=0;
+  const MAX_DT=32;
+
+  function getColors() {
+    const st = getComputedStyle(document.documentElement);
+    function parse(s) { const m=s.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/); return m?{r:+m[1],g:+m[2],b:+m[3],a:m[4]!=null?+m[4]:1}:{r:255,g:255,b:255,a:0.18}; }
+    return { base: parse(st.getPropertyValue('--dot-base').trim()||'rgba(255,255,255,0.18)'), active: parse(st.getPropertyValue('--dot-active').trim()||'rgba(255,255,255,0.85)') };
+  }
+  function easeOutCubic(t) { return 1-Math.pow(1-t,3); }
+  function buildGrid() {
+    const hero=canvas.closest('.hero')||canvas.parentElement;
+    const rect=hero.getBoundingClientRect();
+    W=rect.width; H=rect.height;
+    canvas.width=W*dpr; canvas.height=H*dpr;
+    canvas.style.width=W+'px'; canvas.style.height=H+'px';
+    ctx.setTransform(1,0,0,1,0,0); ctx.scale(dpr,dpr);
+    const cols=Math.floor((W+GAP)/CELL), rows=Math.floor((H+GAP)/CELL);
+    const startX=(W-(CELL*cols-GAP))/2+DOT_R, startY=(H-(CELL*rows-GAP))/2+DOT_R;
+    elapsedMs=0; lastRaf=null;
+    dots=[];
+    for(let r=0;r<rows;r++) for(let c=0;c<cols;c++) {
+      const cx=startX+c*CELL, cy=startY+r*CELL;
+      dots.push({cx,cy,ox:0,oy:0,vx:0,vy:0,introOffsetY:-(cy+H*0.15),rowDelay:r*ROW_STAGGER,
+        glowSpeed:GLOW_SPEED_MIN+Math.random()*(GLOW_SPEED_MAX-GLOW_SPEED_MIN),glowPhase:Math.random()});
+    }
+  }
+  function draw(now) {
+    requestAnimationFrame(draw);
+    const dt=lastRaf===null?16:Math.min(now-lastRaf,MAX_DT); lastRaf=now; elapsedMs+=dt;
+    ctx.clearRect(0,0,W,H);
+    const {base:b,active:a}=getColors(), proxSq=PROX*PROX;
+    for(const d of dots){
+      const dotAge=elapsedMs-d.rowDelay;
+      const prog=dotAge<=0?0:Math.min(easeOutCubic(dotAge/INTRO_DURATION),1);
+      const introY=d.introOffsetY*(1-prog);
+      d.vx+=-K*d.ox; d.vy+=-K*d.oy; d.vx*=DAMP; d.vy*=DAMP; d.ox+=d.vx; d.oy+=d.vy;
+      const drawX=d.cx+d.ox, drawY=d.cy+d.oy+introY;
+      const glowCycle=elapsedMs*0.001*d.glowSpeed+d.glowPhase;
+      const glow=0.5+0.5*Math.sin(glowCycle*Math.PI*2);
+      const glowAlpha=b.a+(GLOW_AMP-1)*glow*b.a;
+      const mdx=drawX-mx, mdy=drawY-my, dsq=mdx*mdx+mdy*mdy;
+      let r=b.r,g=b.g,bb=b.b,alpha=glowAlpha;
+      if(dsq<proxSq){const t=1-Math.sqrt(dsq)/PROX;r=Math.round(b.r+(a.r-b.r)*t);g=Math.round(b.g+(a.g-b.g)*t);bb=Math.round(b.b+(a.b-b.b)*t);alpha=b.a+(a.a-b.a)*t;}
+      alpha=Math.max(0,Math.min(1,alpha*prog));
+      if(alpha<0.004) continue;
+      ctx.beginPath(); ctx.arc(drawX,drawY,DOT_R,0,Math.PI*2);
+      ctx.fillStyle=`rgba(${r},${g},${bb},${alpha.toFixed(3)})`; ctx.fill();
+    }
+  }
+  window.addEventListener('mousemove',e=>{
+    const now=performance.now(),dt=mlt?now-mlt:16;
+    mspd=Math.hypot((e.clientX-mlx)/dt*1000,(e.clientY-mly)/dt*1000);
+    mlx=e.clientX; mly=e.clientY; mlt=now;
+    const rect=canvas.getBoundingClientRect(); mx=e.clientX-rect.left; my=e.clientY-rect.top;
+    if(mspd>SPEED_T) for(const d of dots){const dist=Math.hypot(d.cx+d.ox-mx,d.cy+d.oy-my);if(dist<PROX){const f=(1-dist/PROX)*mspd*0.003;d.vx+=((d.cx-mx)/(dist||1))*f;d.vy+=((d.cy-my)/(dist||1))*f;}}
+  },{passive:true});
+  window.addEventListener('click',e=>{
+    const rect=canvas.getBoundingClientRect(),cx=e.clientX-rect.left,cy=e.clientY-rect.top;
+    for(const d of dots){const dist=Math.hypot(d.cx+d.ox-cx,d.cy+d.oy-cy);if(dist<SHOCK_R){const f=(1-dist/SHOCK_R)*SHOCK_F;d.vx+=((d.cx-cx)/(dist||1))*f;d.vy+=((d.cy-cy)/(dist||1))*f;}}
+  });
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)lastRaf=null;});
+  window.addEventListener('resize',buildGrid);
+  buildGrid(); requestAnimationFrame(draw);
+})();
+
+/* SCROLL REVEAL */
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e=>{e.isIntersecting?e.target.classList.add('in'):e.target.classList.remove('in');});
+},{threshold:0.01,rootMargin:'0px 0px 60px 0px'});
+document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+
+/* PARTICLES (WebGL) */
+(function(){
+  var canvas=document.createElement('canvas'); canvas.id='particle-canvas';
+  document.body.appendChild(canvas);
+  var gl=canvas.getContext('webgl',{alpha:true,depth:false,antialias:false});
+  if(!gl)return;
+  gl.clearColor(0,0,0,0); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA,gl.ONE);
+  var W,H,mqBottom=0;
+  function getMarqueeBottom(){
+    var mq=document.querySelector('.marquee-section');
+    if(mq) mqBottom=mq.getBoundingClientRect().bottom; else mqBottom=window.innerHeight*0.55;
+    canvas.style.clipPath='inset('+Math.max(0,Math.round(mqBottom))+'px 0px 0px 0px)';
+  }
+  function resize(){W=window.innerWidth;H=window.innerHeight;canvas.width=W*(window.devicePixelRatio||1);canvas.height=H*(window.devicePixelRatio||1);canvas.style.width=W+'px';canvas.style.height=H+'px';gl.viewport(0,0,canvas.width,canvas.height);getMarqueeBottom();}
+  resize(); window.addEventListener('resize',resize); window.addEventListener('scroll',getMarqueeBottom,{passive:true});
+  var VS=`attribute vec3 position;attribute vec4 random;uniform mat4 modelMatrix;uniform mat4 viewMatrix;uniform mat4 projectionMatrix;uniform float uTime;uniform float uSpread;uniform float uBaseSize;uniform float uSizeRandomness;varying vec4 vRandom;void main(){vRandom=random;vec3 pos=position*uSpread;pos.z*=10.0;vec4 mPos=modelMatrix*vec4(pos,1.0);float t=uTime;mPos.x+=sin(t*random.z+6.28*random.w)*mix(0.1,1.5,random.x);mPos.y+=sin(t*random.y+6.28*random.x)*mix(0.1,1.5,random.w);mPos.z+=sin(t*random.w+6.28*random.y)*mix(0.1,1.5,random.z);vec4 mvPos=viewMatrix*mPos;gl_PointSize=(uBaseSize*(1.0+uSizeRandomness*(random.x-0.5)))/length(mvPos.xyz);gl_Position=projectionMatrix*mvPos;}`;
+  var FS=`precision highp float;uniform float uTime;varying vec4 vRandom;void main(){vec2 uv=gl_PointCoord.xy;float d=length(uv-vec2(0.5));float circle=smoothstep(0.5,0.4,d)*0.8;gl_FragColor=vec4(vec3(1.0)+0.2*sin(uv.yxx+uTime+vRandom.y*6.28),circle);}`;
+  function compileShader(type,src){var sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);return sh;}
+  var prog=gl.createProgram(); gl.attachShader(prog,compileShader(gl.VERTEX_SHADER,VS)); gl.attachShader(prog,compileShader(gl.FRAGMENT_SHADER,FS)); gl.linkProgram(prog); gl.useProgram(prog);
+  var aPos=gl.getAttribLocation(prog,'position'),aRnd=gl.getAttribLocation(prog,'random');
+  var uTime=gl.getUniformLocation(prog,'uTime'),uSpread=gl.getUniformLocation(prog,'uSpread'),uBaseSize=gl.getUniformLocation(prog,'uBaseSize'),uSizeRandom=gl.getUniformLocation(prog,'uSizeRandomness');
+  var uModel=gl.getUniformLocation(prog,'modelMatrix'),uView=gl.getUniformLocation(prog,'viewMatrix'),uProj=gl.getUniformLocation(prog,'projectionMatrix');
+  var COUNT=200,positions=new Float32Array(COUNT*3),randoms=new Float32Array(COUNT*4);
+  for(var i=0;i<COUNT;i++){var x,y,z,len;do{x=Math.random()*2-1;y=Math.random()*2-1;z=Math.random()*2-1;len=x*x+y*y+z*z;}while(len>1||len===0);var r=Math.cbrt(Math.random());positions[i*3]=x*r;positions[i*3+1]=y*r;positions[i*3+2]=z*r;randoms[i*4]=Math.random();randoms[i*4+1]=Math.random();randoms[i*4+2]=Math.random();randoms[i*4+3]=Math.random();}
+  var posBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,posBuf);gl.bufferData(gl.ARRAY_BUFFER,positions,gl.STATIC_DRAW);
+  var rndBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,rndBuf);gl.bufferData(gl.ARRAY_BUFFER,randoms,gl.STATIC_DRAW);
+  function mat4I(){return new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);}
+  function mat4P(fov,aspect,near,far){var f=1/Math.tan(fov/2),nf=1/(near-far);return new Float32Array([f/aspect,0,0,0,0,f,0,0,0,0,(far+near)*nf,-1,0,0,2*far*near*nf,0]);}
+  function mat4L(eye,center,up){var zx=eye[0]-center[0],zy=eye[1]-center[1],zz=eye[2]-center[2],zl=Math.sqrt(zx*zx+zy*zy+zz*zz);zx/=zl;zy/=zl;zz/=zl;var xx=up[1]*zz-up[2]*zy,xy=up[2]*zx-up[0]*zz,xz=up[0]*zy-up[1]*zx,xl=Math.sqrt(xx*xx+xy*xy+xz*xz);xx/=xl;xy/=xl;xz/=xl;var yx=zy*xz-zz*xy,yy=zz*xx-zx*xz,yz=zx*xy-zy*xx;return new Float32Array([xx,yx,zx,0,xy,yy,zy,0,xz,yz,zz,0,-(xx*eye[0]+xy*eye[1]+xz*eye[2]),-(yx*eye[0]+yy*eye[1]+yz*eye[2]),-(zx*eye[0]+zy*eye[1]+zz*eye[2]),1]);}
+  function rotX(m,a){var c=Math.cos(a),s=Math.sin(a),o=m.slice();m[4]=o[4]*c+o[8]*s;m[5]=o[5]*c+o[9]*s;m[6]=o[6]*c+o[10]*s;m[7]=o[7]*c+o[11]*s;m[8]=o[8]*c-o[4]*s;m[9]=o[9]*c-o[5]*s;m[10]=o[10]*c-o[6]*s;m[11]=o[11]*c-o[7]*s;return m;}
+  function rotY(m,a){var c=Math.cos(a),s=Math.sin(a),o=m.slice();m[0]=o[0]*c-o[8]*s;m[1]=o[1]*c-o[9]*s;m[2]=o[2]*c-o[10]*s;m[3]=o[3]*c-o[11]*s;m[8]=o[0]*s+o[8]*c;m[9]=o[1]*s+o[9]*c;m[10]=o[2]*s+o[10]*c;m[11]=o[3]*s+o[11]*c;return m;}
+  function rotZ(m,a){var c=Math.cos(a),s=Math.sin(a),o=m.slice();m[0]=o[0]*c+o[4]*s;m[1]=o[1]*c+o[5]*s;m[2]=o[2]*c+o[6]*s;m[3]=o[3]*c+o[7]*s;m[4]=o[4]*c-o[0]*s;m[5]=o[5]*c-o[1]*s;m[6]=o[6]*c-o[2]*s;m[7]=o[7]*c-o[3]*s;return m;}
+  var mouseX=0,mouseY=0;
+  window.addEventListener('mousemove',function(e){mouseX=(e.clientX/window.innerWidth)*2-1;mouseY=-((e.clientY/window.innerHeight)*2-1);},{passive:true});
+  var elapsed=0,rotZAng=0,last=performance.now();
+  function frame(now){
+    requestAnimationFrame(frame);
+    var dt=Math.min((now-last)*0.001,0.05);last=now;elapsed+=dt*0.35;rotZAng+=0.008;
+    getMarqueeBottom();
+    gl.clear(gl.COLOR_BUFFER_BIT); gl.useProgram(prog);
+    var aspect=canvas.width/canvas.height;
+    var proj=mat4P(15*Math.PI/180,aspect,0.1,100);
+    var view=mat4L([0,0,20],[0,0,0],[0,1,0]);
+    var model=mat4I(); rotX(model,Math.sin(elapsed*0.18)*0.12); rotY(model,Math.cos(elapsed*0.22)*0.18); rotZ(model,rotZAng);
+    model[12]=-mouseX*1.0; model[13]=-mouseY*1.0;
+    gl.uniformMatrix4fv(uModel,false,model); gl.uniformMatrix4fv(uView,false,view); gl.uniformMatrix4fv(uProj,false,proj);
+    gl.uniform1f(uTime,elapsed); gl.uniform1f(uSpread,10.0); gl.uniform1f(uBaseSize,60*(window.devicePixelRatio||1)); gl.uniform1f(uSizeRandom,1.0);
+    gl.bindBuffer(gl.ARRAY_BUFFER,posBuf); gl.enableVertexAttribArray(aPos); gl.vertexAttribPointer(aPos,3,gl.FLOAT,false,0,0);
+    gl.bindBuffer(gl.ARRAY_BUFFER,rndBuf); gl.enableVertexAttribArray(aRnd); gl.vertexAttribPointer(aRnd,4,gl.FLOAT,false,0,0);
+    gl.drawArrays(gl.POINTS,0,COUNT);
+  }
+  requestAnimationFrame(frame);
+})();
+
+/* GLASS MOUSE TRACKING */
+(function(){
+  const SELECTORS=['.btn-ghost','.btn-hero-outline','.chip','.hamburger','.feat-card'];
+  function attach(el){if(el._glassAttached)return;el._glassAttached=true;el.addEventListener('mousemove',e=>{const r=el.getBoundingClientRect();el.style.setProperty('--mx',((e.clientX-r.left)/r.width*100).toFixed(1)+'%');el.style.setProperty('--my',((e.clientY-r.top)/r.height*100).toFixed(1)+'%');});}
+  function init(){SELECTORS.forEach(sel=>document.querySelectorAll(sel).forEach(attach));}
+  new MutationObserver(()=>SELECTORS.forEach(sel=>document.querySelectorAll(sel).forEach(attach))).observe(document.body,{childList:true,subtree:true});
+  document.readyState==='loading'?document.addEventListener('DOMContentLoaded',init):init();
+})();
+</script>
+</body>
+</html>

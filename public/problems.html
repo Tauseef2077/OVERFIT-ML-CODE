@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="black">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OVERFIT — Problems</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@300;400;500;600&family=Instrument+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+
+    [data-theme="black"] {
+      --bg:           #020304;
+      --bg2:          #020304;
+      --surface:      #080b10;
+      --surface2:     #0a0e14;
+      --border:       rgba(255,255,255,0.08);
+      --border2:      rgba(255,255,255,0.14);
+      --text:         #e6edf3;   /* GitHub dark text */
+      --text2:        #8b949e;   /* GitHub dark muted text */
+      --muted:        #484f58;
+      --muted2:       #6e7681;
+      --accent:       #00ff88;
+      --accent-glow:  rgba(0,255,136,0.18);
+      --accent-faint: rgba(0,255,136,0.07);
+      --accent-text:  #001a0c;
+      --nav-bg:       #020304;
+      --green:        #00ff88;
+      --pass:         #00ff88;
+      --pass-bg:      rgba(0,255,136,0.08);
+      --orange:       #ffb347;
+      --red:          #ff5f5f;
+      --html-bg:      #020304;
+    }
+    [data-theme="white"] {
+      --bg:           #f5f3f0;
+      --bg2:          #edeae5;
+      --surface:      #ffffff;
+      --surface2:     #f0ece7;
+      --border:       rgba(0,0,0,0.08);
+      --border2:      rgba(0,0,0,0.15);
+      --text:         #0d1015;
+      --text2:        #2e3844;
+      --muted:        #5a6874;
+      --muted2:       #3a4f60;
+      --accent:       #6d001a;
+      --accent-glow:  rgba(109,0,26,0.14);
+      --accent-faint: rgba(109,0,26,0.06);
+      --accent-text:  #ffffff;
+      --nav-bg:       rgba(245,243,240,0.97);
+      --green:        #15803d;
+      --pass:         #1a8a4a;
+      --pass-bg:      rgba(26,138,74,0.08);
+      --orange:       #c2610c;
+      --red:          #b91c1c;
+      --html-bg:      #f5f3f0;
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { background: var(--html-bg, #010409); transition: background 0.4s; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Instrument Sans', sans-serif;
+      min-height: 100vh;
+      transition: color 0.4s, background 0.4s;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky; top: 0; z-index: 500;
+      height: 60px;
+      display: grid; grid-template-columns: 1fr auto 1fr;
+      align-items: center; padding: 0 40px;
+      background: var(--nav-bg);
+
+
+      transition: background 0.4s, border-color 0.4s;
+    }
+
+    .logo {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 400; font-size: 1.5rem;
+      letter-spacing: -0.03em; color: var(--text);
+      text-decoration: none; justify-self: start;
+      transition: opacity 0.3s;
+    }
+    .logo:hover { opacity: 0.75; }
+
+    .nav-center { display: flex; align-items: center; gap: 2px; }
+    .nav-link {
+      color: var(--text2);
+      text-decoration: none;
+      font-size: 1rem; font-weight: 600;
+      padding: 8px 18px; border-radius: 999px;
+      transition: all 0.18s;
+    }
+    .nav-link:hover { color: var(--text); background: var(--accent-faint); }
+    .nav-link.active { color: var(--accent); background: var(--accent-faint); }
+
+    .nav-right { display: flex; align-items: center; gap: 10px; justify-self: end; }
+
+    .btn-feedback {
+      display: flex; align-items: center; gap: 6px;
+      background: transparent; border: 1px solid var(--border2);
+      color: var(--muted2); padding: 7px 14px; border-radius: 999px;
+      font-family: 'Instrument Sans', sans-serif; font-size: 0.84rem;
+      font-weight: 600; cursor: pointer; transition: all 0.2s;
+    }
+    .btn-feedback:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-faint); }
+    .btn-feedback svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; }
+
+    .btn-ghost {
+      --mx: 50%; --my: 50%;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.10);
+      color: var(--text); padding: 7px 18px; border-radius: 999px;
+      font-family: 'Instrument Sans', sans-serif;
+      font-size: 0.85rem; font-weight: 600;
+      cursor: pointer; transition: border-color 0.3s, color 0.3s;
+      text-decoration: none; display: inline-block;
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+      position: relative; overflow: hidden;
+    }
+    .btn-ghost::before {
+      content: ''; position: absolute; inset: 0; border-radius: 999px;
+      background: radial-gradient(circle at var(--mx) var(--my),
+        rgba(255,255,255,0.28) 0%, rgba(255,255,255,0.08) 40%, transparent 70%);
+      opacity: 0; transition: opacity 0.3s; pointer-events: none;
+    }
+    .btn-ghost:hover { border-color: rgba(255,255,255,0.35); }
+    .btn-ghost:hover::before { opacity: 1; }
+    [data-theme="white"] .btn-ghost {
+      background: rgba(0,0,0,0.05); border-color: rgba(0,0,0,0.14);
+      color: var(--text2); box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    }
+
+    .btn-filled {
+      background: var(--accent); color: var(--accent-text);
+      padding: 7px 18px; border-radius: 999px; border: none;
+      font-family: 'Instrument Sans', sans-serif;
+      font-size: 0.85rem; font-weight: 700;
+      cursor: pointer; transition: all 0.2s;
+      text-decoration: none; display: inline-block;
+    }
+    .btn-filled:hover { filter: brightness(1.1); box-shadow: 0 4px 20px var(--accent-glow); }
+
+    .hbg-wrap { position: relative; }
+    .hamburger {
+      --mx: 50%; --my: 50%;
+      width: auto; height: auto; padding: 7px 14px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.10); border-radius: 999px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+      transition: border-color 0.3s; position: relative; overflow: hidden;
+    }
+    .hamburger::before {
+      content: ''; position: absolute; inset: 0; border-radius: 999px;
+      background: radial-gradient(circle at var(--mx) var(--my),
+        rgba(255,255,255,0.28) 0%, rgba(255,255,255,0.08) 40%, transparent 70%);
+      opacity: 0; transition: opacity 0.3s; pointer-events: none;
+    }
+    .hamburger:hover { border-color: rgba(255,255,255,0.35); }
+    .hamburger:hover::before { opacity: 1; }
+    .hamburger svg { stroke: var(--text2); transition: stroke 0.2s; position: relative; z-index: 1; }
+    .hamburger.open svg { stroke: var(--accent); }
+    [data-theme="white"] .hamburger {
+      background: rgba(0,0,0,0.05); border-color: rgba(0,0,0,0.14);
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    }
+
+    .theme-panel {
+      position: absolute; top: calc(100% + 8px); right: 0;
+      background: var(--surface2); border: 1px solid var(--border2);
+      border-radius: 12px; padding: 12px 14px; min-width: 175px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+      opacity: 0; pointer-events: none;
+      transform: translateY(-6px) scale(0.97);
+      transition: opacity 0.18s, transform 0.18s cubic-bezier(0.16,1,0.3,1);
+      z-index: 600;
+    }
+    .theme-panel.open { opacity: 1; pointer-events: all; transform: translateY(0) scale(1); }
+    .tp-label { font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; display: block; }
+    .tp-option { display: flex; align-items: center; gap: 10px; padding: 8px 9px; border-radius: 8px; cursor: pointer; transition: background 0.15s; margin-bottom: 2px; }
+    .tp-option:hover { background: var(--bg); }
+    .tp-option.active { background: var(--accent-faint); }
+    .tp-option.active .tp-name { color: var(--accent); }
+    .tp-swatch { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid transparent; flex-shrink: 0; }
+    .tp-option.active .tp-swatch { border-color: var(--accent); }
+    .sw-black { background: #111; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.12); }
+    .sw-white { background: #f0ede9; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.12); }
+    .tp-name { font-size: 0.83rem; font-weight: 600; color: var(--text2); }
+    .tp-sub  { font-size: 0.68rem; color: var(--muted); font-family: 'JetBrains Mono', monospace; margin-left: auto; }
+
+    .user-pill {
+      display: flex; align-items: center; gap: 7px;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 999px; padding: 0 12px 0 4px;
+      height: 36px; cursor: pointer;
+      transition: all 0.2s; position: relative;
+      backdrop-filter: blur(14px);
+    }
+    .user-pill:hover { border-color: rgba(255,255,255,0.35); }
+    [data-theme="white"] .user-pill { background: rgba(0,0,0,0.05); border-color: rgba(0,0,0,0.14); color: var(--text2); }
+    .avatar {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: var(--accent); color: var(--accent-text);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; font-weight: 700;
+      overflow: hidden;
+    }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+    .user-dd {
+      position: absolute; top: calc(100% + 8px); right: 0;
+      background: var(--surface2); border: 1px solid var(--border2);
+      border-radius: 12px; min-width: 100%; padding: 6px;
+      display: none; z-index: 600;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+    }
+    .user-dd.open { display: block; }
+    .dd-item { padding: 9px 12px; border-radius: 8px; font-size: 0.84rem; font-weight: 600; cursor: pointer; color: var(--text2); transition: all 0.15s; display: flex; align-items: center; justify-content: center; gap: 7px; }
+    .dd-item:hover { background: var(--bg); color: var(--text); }
+    .dd-item.danger { color: var(--red); }
+    .dd-sep { height: 1px; background: var(--border); margin: 4px 8px; }
+
+    /* LAYOUT */
+    .main { display: grid; grid-template-columns: 272px 1fr; min-height: calc(100vh - 60px); }
+
+    /* SIDEBAR */
+    .sidebar {
+      border-right: 1px solid var(--border);
+      padding: 22px 18px; position: sticky; top: 60px;
+      height: calc(100vh - 60px); overflow-y: auto;
+      scrollbar-width: thin; scrollbar-color: var(--border) transparent;
+      background: var(--bg);
+    }
+    .sb-title { font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; padding: 0 4px; }
+    .sb-section { margin-bottom: 26px; }
+
+    .lb-row { display: flex; align-items: center; gap: 9px; padding: 8px 9px; border-radius: 8px; margin-bottom: 2px; transition: background 0.15s; cursor: default; }
+    .lb-row:hover { background: var(--surface2); }
+    .lb-rank { width: 26px; text-align: center; font-size: 1.1rem; line-height: 1; color: var(--muted); flex-shrink: 0; }
+    .rank-1 { color: #ffd700; } .rank-2 { color: #c0c0c0; } .rank-3 { color: #cd7f32; }
+    .lb-av { width: 26px; height: 26px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), #4fc3f7); display: flex; align-items: center; justify-content: center; font-size: 0.65rem; font-weight: 700; color: var(--accent-text); flex-shrink: 0; }
+    .lb-av.b { background: linear-gradient(135deg, #b388ff, #4fc3f7); }
+    .lb-av.c { background: linear-gradient(135deg, #ff8a65, #ffb347); }
+    .lb-info { flex: 1; min-width: 0; }
+    .lb-name { font-size: 0.8rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .lb-solved { font-size: 0.7rem; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+    .lb-pts { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; font-weight: 600; color: var(--accent); }
+
+    /* Progress box — GitHub-grey card */
+    .prog-box {
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: 10px; padding: 15px;
+    }
+    .prog-label { font-size: 0.76rem; color: var(--muted2); margin-bottom: 5px; }
+    .prog-num { font-size: 1.9rem; font-weight: 800; letter-spacing: -0.02em; font-family: 'JetBrains Mono', monospace; color: var(--text); }
+    .prog-sub { font-size: 0.7rem; color: var(--muted2); margin-top: 2px; }
+    .prog-bar { display: flex; gap: 3px; margin-top: 12px; height: 5px; }
+    .pb-e { background: var(--green); border-radius: 3px; }
+    .pb-m { background: var(--orange); border-radius: 3px; opacity: 0.3; flex: 3; }
+    .pb-h { background: var(--red); border-radius: 3px; opacity: 0.3; flex: 1; }
+    .diff-key { display: flex; gap: 14px; margin-top: 11px; font-size: 0.7rem; font-family: 'JetBrains Mono', monospace; }
+    .dk { display: flex; align-items: center; gap: 5px; color: var(--muted2); }
+    .dk-dot { width: 6px; height: 6px; border-radius: 50%; }
+
+    /* CONTENT */
+    .content { padding: 22px 26px; background: var(--bg); }
+
+    /* POTD */
+    .potd {
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: 12px; padding: 16px 22px;
+      display: flex; align-items: center; gap: 14px;
+      margin-bottom: 24px; cursor: pointer; transition: all 0.2s;
+    }
+    .potd:hover { border-color: var(--accent); background: var(--surface2); }
+    .potd-icon { width: 38px; height: 38px; border-radius: 9px; background: var(--accent-faint); border: 1px solid var(--accent-glow); display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; }
+    .potd-eyebrow { font-size: 0.65rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--orange); font-family: 'JetBrains Mono', monospace; margin-bottom: 2px; }
+    .potd-title { font-size: 0.95rem; font-weight: 700; color: var(--text); }
+    .potd-cta { font-size: 0.76rem; color: var(--muted2); margin-top: 1px; }
+    .potd-meta { margin-left: auto; display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+    .potd-timer { font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; color: var(--muted2); display: flex; align-items: center; gap: 5px; }
+    .diff-badge { padding: 3px 11px; border-radius: 6px; font-size: 0.74rem; font-family: 'JetBrains Mono', monospace; font-weight: 600; min-width: 72px; text-align: center; display: inline-block; }
+    .diff-Easy   { background: var(--pass-bg, rgba(26,138,74,0.08)); border: 1px solid rgba(26,138,74,0.25); color: var(--pass, #1a8a4a); }
+    .diff-Medium { background: rgba(255,179,71,0.08); border: 1px solid rgba(255,179,71,0.2); color: var(--orange); }
+    .diff-Hard   { background: rgba(255,95,95,0.08);  border: 1px solid rgba(255,95,95,0.2);  color: var(--red); }
+
+    /* Filters */
+    .filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 18px; }
+    .fpill {
+      padding: 6px 14px; border-radius: 999px;
+      border: 1px solid var(--border2); background: transparent;
+      color: var(--muted2); font-family: 'Instrument Sans', sans-serif;
+      font-size: 0.76rem; font-weight: 600;
+      cursor: pointer; transition: all 0.18s; white-space: nowrap;
+    }
+    .fpill:hover { border-color: var(--border2); color: var(--text); background: var(--surface2); }
+    .fpill.active { background: var(--accent-faint); border-color: var(--accent-glow); color: var(--accent); }
+
+    /* Search */
+    .search-row { display: flex; gap: 10px; margin-bottom: 16px; }
+    .search-wrap { flex: 1; position: relative; }
+    .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+    .search-input {
+      width: 100%; padding: 10px 16px 10px 37px;
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: 9px; color: var(--text);
+      font-family: 'JetBrains Mono', monospace; font-size: 0.83rem;
+      outline: none; transition: border-color 0.2s;
+    }
+    .search-input:focus { border-color: var(--accent); }
+    .search-input::placeholder { color: var(--muted); }
+
+    /* Problem table */
+    .prob-table {
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: 12px; overflow: hidden;
+    }
+    .table-head {
+      display: grid; grid-template-columns: 56px 1fr 200px 90px;
+      padding: 9px 16px;
+      font-size: 0.68rem; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--muted);
+      font-family: 'JetBrains Mono', monospace;
+      border-bottom: 1px solid var(--border2);
+      background: var(--surface2);
+    }
+    .prob-row {
+      display: grid; grid-template-columns: 56px 1fr 200px 90px;
+      padding: 10px 16px; align-items: center;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer; transition: background 0.15s;
+      text-decoration: none; color: inherit;
+    }
+    .prob-row:hover { background: var(--surface2); }
+    .prob-row:last-child { border-bottom: none; }
+
+    .status-cell { display: flex; align-items: center; justify-content: center; }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; }
+    .unsolved { background: transparent; border: 1px solid var(--muted); }
+    .solved-check { color: var(--green); display: flex; align-items: center; }
+
+    .prob-num { font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; color: var(--muted2); margin-right: 13px; }
+    .prob-ttl-wrap { display: flex; align-items: center; }
+    .prob-ttl { font-size: 0.88rem; font-weight: 600; color: var(--text); transition: color 0.15s; }
+    .prob-row:hover .prob-ttl { color: var(--accent); }
+
+    .topic-tags { display: flex; gap: 5px; flex-wrap: wrap; }
+    .ttag {
+      padding: 3px 8px; border-radius: 5px;
+      font-size: 0.68rem; color: var(--muted2);
+      font-family: 'JetBrains Mono', monospace;
+      background: var(--bg); border: 1px solid var(--border2);
+    }
+
+    .diff-cell { display: flex; align-items: center; }
+    .diff-txt {
+      font-size: 0.74rem; font-weight: 700; font-family: 'JetBrains Mono', monospace;
+      padding: 3px 11px; border-radius: 6px; min-width: 72px; text-align: center;
+    }
+
+    /* Feedback modal */
+    .modal-overlay {
+      display: none; position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.65); backdrop-filter: blur(4px);
+      z-index: 9999; align-items: center; justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--surface2); border: 1px solid var(--border2);
+      border-radius: 16px; padding: 28px; max-width: 440px; width: 90%;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.5);
+    }
+    .modal-hdr { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+    .modal-title { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 1.05rem; color: var(--text); }
+    .modal-close { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 1.3rem; line-height: 1; padding: 2px 6px; border-radius: 5px; }
+    .modal-close:hover { color: var(--text); background: var(--bg); }
+    .modal-field { margin-bottom: 14px; }
+    .modal-label { display: block; font-size: 0.76rem; font-weight: 700; color: var(--text2); margin-bottom: 6px; }
+    .modal-input, .modal-textarea {
+      width: 100%; background: var(--bg); border: 1px solid var(--border2);
+      border-radius: 8px; padding: 10px 13px; color: var(--text);
+      font-family: 'Instrument Sans', sans-serif; font-size: 0.88rem;
+      outline: none; transition: border-color 0.2s;
+    }
+    .modal-input:focus, .modal-textarea:focus { border-color: var(--accent); }
+    .modal-textarea { min-height: 100px; resize: vertical; line-height: 1.6; }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+    .btn-modal-cancel { padding: 8px 18px; border-radius: 8px; border: 1px solid var(--border2); background: transparent; color: var(--text2); font-family: 'Instrument Sans', sans-serif; font-size: 0.84rem; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+    .btn-modal-cancel:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-modal-submit { padding: 8px 22px; border-radius: 8px; border: none; background: var(--accent); color: var(--accent-text); font-family: 'Instrument Sans', sans-serif; font-size: 0.84rem; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+    .btn-modal-submit:hover { filter: brightness(1.1); box-shadow: 0 3px 16px var(--accent-glow); }
+
+    /* Skeleton */
+    .skel {
+      background: linear-gradient(90deg, var(--surface), var(--surface2), var(--surface));
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite; border-radius: 6px;
+    }
+    @keyframes shimmer { 0%{background-position:-200% 0} 100%{background-position:200% 0} }
+
+
+
+    @media (max-width: 900px) {
+      nav { padding: 0 18px; grid-template-columns: 1fr auto; }
+      .nav-center { display: none; }
+      .main { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+
+
+<nav>
+  <a href="/" class="logo">OVERFIT</a>
+  <div class="nav-center">
+    <a href="/problems" class="nav-link active">Problems</a>
+    <a href="/leaderboard" class="nav-link">Leaderboard</a>
+  </div>
+  <div class="nav-right">
+    <button class="btn-feedback" onclick="openFeedback()">
+      <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      Feedback
+    </button>
+    <a href="/login" class="btn-ghost" id="nav-signin">Sign in</a>
+    <div class="hbg-wrap">
+      <div class="hamburger" id="hbg" onclick="toggleThemeMenu()">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      </div>
+      <div class="theme-panel" id="tp">
+        <span class="tp-label">Theme</span>
+        <div class="tp-option" data-t="black" onclick="pickTheme('black')">
+          <div class="tp-swatch sw-black"></div>
+          <span class="tp-name">Dark</span><span class="tp-sub">green</span>
+        </div>
+        <div class="tp-option" data-t="white" onclick="pickTheme('white')">
+          <div class="tp-swatch sw-white"></div>
+          <span class="tp-name">Light</span><span class="tp-sub">warm</span>
+        </div>
+      </div>
+    </div>
+    <div id="nav-user-pill" style="display:none;position:relative;">
+      <div class="user-pill" onclick="toggleDD()">
+        <div class="avatar" id="nav-avatar"></div>
+        <span id="nav-username" style="font-size:0.83rem;color:var(--text)"></span>
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="user-dd" id="u-dd">
+        <div class="dd-item" onclick="location.href='/profile/'+currentUser?.username"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profile</div>
+        <div class="dd-item" onclick="location.href='/settings'"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Settings</div>
+        <div class="dd-sep"></div>
+        <div class="dd-item danger" onclick="doLogout()">Sign out</div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div class="main">
+  <aside class="sidebar">
+    <div class="sb-section">
+      <div class="sb-title">🏆 Leaderboard</div>
+      <div id="lb-list">
+        <div class="lb-row">
+          <div class="lb-rank">—</div>
+          <div class="skel" style="width:26px;height:26px;border-radius:50%;flex-shrink:0"></div>
+          <div style="flex:1"><div class="skel" style="height:11px;width:70px;margin-bottom:4px"></div><div class="skel" style="height:9px;width:45px"></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="sb-section">
+      <div class="sb-title">Your Progress</div>
+      <div class="prog-box">
+        <div class="prog-label">Total Solved</div>
+        <div class="prog-num" id="p-count">—</div>
+        <div class="prog-sub" id="p-sub">Sign in to track progress</div>
+        <div class="prog-bar" id="p-bar">
+          <div class="pb-e skel" style="flex:1"></div>
+          <div class="pb-m skel" style="flex:2"></div>
+          <div class="pb-h skel" style="flex:1"></div>
+        </div>
+      </div>
+      <div class="diff-key" style="margin-top:11px">
+        <div class="dk"><div class="dk-dot" style="background:var(--green)"></div>Easy 10pts</div>
+        <div class="dk"><div class="dk-dot" style="background:var(--orange)"></div>Med 30pts</div>
+        <div class="dk"><div class="dk-dot" style="background:var(--red)"></div>Hard 50pts</div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="content">
+    <div class="potd" id="potd">
+      <div class="potd-icon">📅</div>
+      <div>
+        <div class="potd-eyebrow">Problem of the Day</div>
+        <div class="potd-title" id="potd-ttl">Loading...</div>
+        <div class="potd-cta">→ Give it a try today</div>
+      </div>
+      <div class="potd-meta">
+        <span class="diff-badge diff-Easy" id="potd-diff">Easy</span>
+        <div class="potd-timer">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span id="timer">--:--:--</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="filters" id="filters">
+      <button class="fpill active" data-topic="all" onclick="filterTopic(this)">All</button>
+      <button class="fpill" data-topic="Loss Functions" onclick="filterTopic(this)">Loss Functions</button>
+      <button class="fpill" data-topic="Activation Functions" onclick="filterTopic(this)">Activation Functions</button>
+      <button class="fpill" data-topic="NLP" onclick="filterTopic(this)">NLP</button>
+      <button class="fpill" data-topic="Linear Algebra" onclick="filterTopic(this)">Linear Algebra</button>
+      <button class="fpill" data-topic="Transformers" onclick="filterTopic(this)">Transformers</button>
+      <button class="fpill" data-topic="Neural Networks" onclick="filterTopic(this)">Neural Networks</button>
+      <button class="fpill" data-topic="Optimization" onclick="filterTopic(this)">Optimization</button>
+    </div>
+
+    <div class="search-row">
+      <div class="search-wrap">
+        <div class="search-icon">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        </div>
+        <input class="search-input" id="srch" type="text" placeholder="Search problems..." oninput="renderProblems()" />
+      </div>
+    </div>
+
+    <div class="prob-table">
+      <div class="table-head">
+        <div>Status</div><div>Problem</div>
+        <div>Topics</div><div>Difficulty</div>
+      </div>
+      <div id="prob-list">
+        <div class="prob-row">
+          <div></div>
+          <div><div class="skel" style="height:13px;width:200px"></div></div>
+          <div><div class="skel" style="height:11px;width:130px"></div></div>
+          <div><div class="skel" style="height:11px;width:40px"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="feedback-modal">
+  <div class="modal">
+    <div class="modal-hdr">
+      <span class="modal-title">💬 Send Feedback</span>
+      <button class="modal-close" onclick="closeFeedback()">×</button>
+    </div>
+    <div id="feedback-msg" style="display:none;margin-bottom:12px;padding:10px 13px;border-radius:8px;font-size:0.84rem;background:var(--accent-faint);color:var(--accent);border:1px solid var(--accent-glow)"></div>
+    <div class="modal-field">
+      <label class="modal-label">Your Name</label>
+      <input class="modal-input" id="fb-name" type="text" placeholder="e.g. Tauseef" maxlength="80" />
+    </div>
+    <div class="modal-field">
+      <label class="modal-label">Suggestion or Review</label>
+      <textarea class="modal-textarea" id="fb-text" placeholder="Share what you think about OVERFIT, bugs you found, or features you'd love to see..." maxlength="2000"></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-modal-cancel" onclick="closeFeedback()">Cancel</button>
+      <button class="btn-modal-submit" onclick="submitFeedback()">Submit</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const saved = localStorage.getItem('overfit-theme') || 'black';
+applyTheme(saved);
+function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  localStorage.setItem('overfit-theme', theme);
+  document.querySelectorAll('.tp-option').forEach(o => o.classList.toggle('active', o.dataset.t === theme));
+  const bg = { black: '#0d1117', white: '#f5f3f0' };
+  document.documentElement.style.background = bg[theme] || '#020304';
+  document.body.style.background = bg[theme] || '#020304';
+}
+function pickTheme(theme) { applyTheme(theme); closeThemeMenu(); }
+function toggleThemeMenu() {
+  const open = document.getElementById('tp').classList.contains('open');
+  document.getElementById('hbg').classList.toggle('open', !open);
+  document.getElementById('tp').classList.toggle('open', !open);
+}
+function closeThemeMenu() { document.getElementById('hbg').classList.remove('open'); document.getElementById('tp').classList.remove('open'); }
+document.addEventListener('click', e => { if (!e.target.closest('.hbg-wrap')) closeThemeMenu(); });
+
+let allProblems = [], activeFilter = 'all', currentUser = null;
+
+function setAvatar(el, avatarUrl) {
+  if (!el) return;
+  el.innerHTML = '';
+  if (avatarUrl) {
+    const img = document.createElement('img');
+    img.src = avatarUrl;
+    img.alt = 'avatar';
+    img.onerror = () => {
+      el.innerHTML = '';
+      el.textContent = (currentUser?.username || '?').slice(0,2).toUpperCase();
+    };
+    el.appendChild(img);
+  } else {
+    el.textContent = (currentUser?.username || '?').slice(0,2).toUpperCase();
+  }
+}
+
+async function loadUser() {
+  try {
+    const r = await fetch('/api/auth/me');
+    if (!r.ok) return;
+    currentUser = await r.json();
+    document.getElementById('nav-signin').style.display = 'none';
+    const pill = document.getElementById('nav-user-pill');
+    pill.style.display = 'block';
+    setAvatar(document.getElementById('nav-avatar'), currentUser.avatar || '');
+    document.getElementById('nav-username').textContent = currentUser.username;
+    updateSidebar();
+  } catch {}
+}
+
+function updateSidebar() {
+  const solved = currentUser?.solvedProblems?.length || 0;
+  document.getElementById('p-count').textContent = solved;
+  document.getElementById('p-sub').textContent = `${currentUser?.points || 0} points earned`;
+  if (solved > 0) {
+    document.getElementById('p-bar').innerHTML = `<div class="pb-e" style="flex:${solved}"></div><div class="pb-m" style="flex:3;opacity:0.2"></div>`;
+  } else {
+    document.getElementById('p-bar').innerHTML = `<div class="pb-e" style="flex:0.1;opacity:0.2"></div><div class="pb-m" style="flex:3;opacity:0.15"></div><div class="pb-h" style="flex:1;opacity:0.1"></div>`;
+  }
+}
+
+function toggleDD() { document.getElementById('u-dd')?.classList.toggle('open'); }
+document.addEventListener('click', e => { if (!e.target.closest('#nav-user-pill')) document.getElementById('u-dd')?.classList.remove('open'); });
+async function doLogout() { await fetch('/api/auth/logout', {method:'POST'}); location.reload(); }
+
+async function loadProblems() {
+  try {
+    // Cookies sent automatically — server injects solved:true/false per problem for logged-in users
+    const r = await fetch('/api/problems');
+    allProblems = await r.json();
+    renderProblems();
+    if (allProblems.length) {
+      const p = allProblems[0];
+      document.getElementById('potd-ttl').textContent = p.title;
+      const el = document.getElementById('potd-diff');
+      el.className = `diff-badge diff-${p.difficulty}`;
+      el.textContent = p.difficulty;
+      document.getElementById('potd').onclick = () => location.href = `/problems/${p.slug}`;
+    }
+  } catch {
+    document.getElementById('prob-list').innerHTML = `<div style="padding:40px;text-align:center;color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:0.82rem">Could not load problems — is the server running?</div>`;
+  }
+}
+
+function renderProblems() {
+  const q = document.getElementById('srch').value.toLowerCase();
+  let filtered = allProblems.filter(p => {
+    const ms = p.title.toLowerCase().includes(q) || p.topics.some(t => t.toLowerCase().includes(q));
+    const mt = activeFilter === 'all' || p.topics.includes(activeFilter);
+    return ms && mt;
+  });
+  filtered.sort((a,b) => a.number - b.number);
+  const html = filtered.map(p => {
+    // Use the solved field injected by the server — no race condition possible
+    const isSolved = !!p.solved;
+    const tags = p.topics.slice(0,2).map(t => `<span class="ttag">${t}</span>`).join('');
+    const statusIcon = isSolved
+      ? `<span class="solved-check"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>`
+      : `<span class="status-dot unsolved"></span>`;
+    return `<a class="prob-row" href="/problems/${p.slug}">
+      <div class="status-cell">${statusIcon}</div>
+      <div class="prob-ttl-wrap"><span class="prob-num">${p.number}.</span><span class="prob-ttl">${p.title}</span></div>
+      <div class="topic-tags">${tags}</div>
+      <div class="diff-cell"><span class="diff-txt diff-${p.difficulty}">${p.difficulty}</span></div>
+    </a>`;
+  }).join('');
+  document.getElementById('prob-list').innerHTML = html || `<div style="padding:40px;text-align:center;color:var(--muted);font-size:0.85rem">No problems match your search.</div>`;
+}
+
+function openFeedback() { document.getElementById('feedback-modal').classList.add('open'); document.getElementById('fb-name').focus(); }
+function closeFeedback() { document.getElementById('feedback-modal').classList.remove('open'); document.getElementById('feedback-msg').style.display = 'none'; }
+async function submitFeedback() {
+  const name = document.getElementById('fb-name').value.trim();
+  const text = document.getElementById('fb-text').value.trim();
+  const msg  = document.getElementById('feedback-msg');
+  if (!name || !text) { msg.style.display='block'; msg.style.background='rgba(255,95,109,0.08)'; msg.style.color='var(--red)'; msg.style.borderColor='rgba(255,95,109,0.2)'; msg.textContent='Please fill in both fields.'; return; }
+  try {
+    const r = await fetch('/api/feedback', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ name, text }) });
+    if (r.ok) { msg.style.display='block'; msg.style.background=''; msg.style.color=''; msg.style.borderColor=''; msg.textContent='✓ Thanks for your feedback!'; document.getElementById('fb-name').value=''; document.getElementById('fb-text').value=''; setTimeout(closeFeedback, 1800); }
+  } catch { msg.style.display='block'; msg.textContent='Network error. Try again.'; }
+}
+document.getElementById('feedback-modal').addEventListener('click', e => { if(e.target===e.currentTarget) closeFeedback(); });
+
+function filterTopic(btn) {
+  document.querySelectorAll('.fpill').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  activeFilter = btn.dataset.topic;
+  renderProblems();
+}
+
+async function loadLB() {
+  try {
+    const r = await fetch('/api/leaderboard');
+    const d = await r.json();
+    const top3 = d.slice(0,3);
+    const avCls = ['','b','c'], ranks = ['🥇','🥈','🥉'], rCls = ['rank-1','rank-2','rank-3'];
+    document.getElementById('lb-list').innerHTML = top3.map((u,i) => `
+      <div class="lb-row">
+        <div class="lb-rank ${rCls[i]}">${ranks[i]}</div>
+        <div class="lb-av ${avCls[i]}">${u.username.slice(0,2).toUpperCase()}</div>
+        <div class="lb-info"><div class="lb-name">${u.username}</div><div class="lb-solved">${u.solved} solved</div></div>
+        <div class="lb-pts">${u.points}</div>
+      </div>`).join('') || `<div style="color:var(--muted);font-size:0.8rem;padding:8px 4px">No entries yet. Be first!</div>`;
+  } catch {}
+}
+
+function startTimer() {
+  function upd() {
+    const now=new Date(), end=new Date(now); end.setHours(24,0,0,0);
+    const d=end-now;
+    const h=String(Math.floor(d/3600000)).padStart(2,'0');
+    const m=String(Math.floor((d%3600000)/60000)).padStart(2,'0');
+    const s=String(Math.floor((d%60000)/1000)).padStart(2,'0');
+    document.getElementById('timer').textContent=`${h}:${m}:${s}`;
+  }
+  upd(); setInterval(upd,1000);
+}
+
+(function(){
+  const SELECTORS=['.btn-ghost','.btn-feedback','.hamburger'];
+  function attach(el){if(el._glassAttached)return;el._glassAttached=true;el.addEventListener('mousemove',e=>{const r=el.getBoundingClientRect();el.style.setProperty('--mx',((e.clientX-r.left)/r.width*100).toFixed(1)+'%');el.style.setProperty('--my',((e.clientY-r.top)/r.height*100).toFixed(1)+'%');});}
+  function init(){SELECTORS.forEach(sel=>document.querySelectorAll(sel).forEach(attach));}
+  new MutationObserver(()=>SELECTORS.forEach(sel=>document.querySelectorAll(sel).forEach(attach))).observe(document.body,{childList:true,subtree:true});
+  document.readyState==='loading'?document.addEventListener('DOMContentLoaded',init):init();
+})();
+
+loadUser().then(() => loadProblems()); loadLB(); startTimer();
+
+// Refresh problems + sidebar when user navigates back (e.g. after solving a problem)
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') {
+    loadUser().then(() => loadProblems());
+    loadLB();
+  }
+});
+</script>
+</body>
+</html>
