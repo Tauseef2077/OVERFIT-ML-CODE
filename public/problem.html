@@ -1360,8 +1360,19 @@ async function loadUser() {
       if (ddp) ddp.onclick = () => location.href = '/profile/' + currentUser.username;
     }
     if (solved) document.getElementById('solved-badge').style.display = 'flex';
-    const cr = await fetch(`/api/problems/${SLUG}/lastcode`);
-    if (cr.ok) { const { code } = await cr.json(); if (code && editor) editor.setValue(code, -1); }
+    // Load saved code — try user's saved draft first, then last submission
+    try {
+      const cr = await fetch(`/api/code/load/${SLUG}`);
+      if (cr.ok) {
+        const { code } = await cr.json();
+        if (code && editor) { editor.setValue(code, -1); return; }
+      }
+    } catch {}
+    // Fallback: last submission
+    try {
+      const cr = await fetch(`/api/problems/${SLUG}/lastcode`);
+      if (cr.ok) { const { code } = await cr.json(); if (code && editor) editor.setValue(code, -1); }
+    } catch {}
   } catch {}
 }
 
@@ -1375,6 +1386,22 @@ function setupEditor(code) {
     enableBasicAutocompletion: true, enableLiveAutocompletion: true, enableSnippets: true,
     showPrintMargin: false, fontSize: '13.5px', tabSize: 4, useSoftTabs: true,
     fontFamily: "'JetBrains Mono', monospace", scrollPastEnd: 0.3, wrap: false,
+  });
+
+  // ── Autosave: debounced, saves to MongoDB every 2s after typing stops ──
+  let _saveTimer = null;
+  editor.session.on('change', () => {
+    clearTimeout(_saveTimer);
+    _saveTimer = setTimeout(async () => {
+      if (!currentUser) return;
+      try {
+        await fetch('/api/code/save', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ slug: SLUG, code: editor.getValue() })
+        });
+      } catch (e) { /* silent fail */ }
+    }, 2000);
   });
 }
 

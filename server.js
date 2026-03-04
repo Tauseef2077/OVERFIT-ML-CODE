@@ -1,7 +1,3 @@
-const dns = require('dns');
-dns.setDefaultResultOrder('ipv4first');
-dns.setServers(['8.8.8.8', '8.8.4.4']);
-
 require('dotenv').config();
 
 const express      = require('express');
@@ -60,7 +56,8 @@ const userSchema = new mongoose.Schema({
   location:       { type: String, default: '' },
   country:        { type: String, default: '' },
   college:        { type: String, default: '' },
-  createdAt:      { type: Date, default: Date.now }
+  createdAt:      { type: Date, default: Date.now },
+  savedCodes:     { type: Map, of: String, default: {} }
 });
 
 const testCaseSchema = new mongoose.Schema({
@@ -117,11 +114,11 @@ const Comment    = mongoose.model('Comment',    commentSchema);
 const Feedback   = mongoose.model('Feedback',   feedbackSchema);
 
 // ── Python Code Runner ───────────────────────────────────────────────────────
-// Runs user code against a list of test cases using a temp file + child_process
-// Returns array of { passed, output, expected, error? }
+// Runs user code via Piston API (no Python runtime needed on server)
+// Piston is free, no key required, supports numpy
 
 function buildHarness(userCode, functionName, testCases) {
-  const fn       = functionName || 'unknown_function';
+  const fn        = functionName || 'unknown_function';
   const testsJson = JSON.stringify(
     testCases.map(tc => ({ input: tc.input, expected: tc.expected }))
   );
@@ -130,7 +127,7 @@ function buildHarness(userCode, functionName, testCases) {
 try:
     import numpy as np
 except ImportError:
-    print(json.dumps([{"passed": False, "output": "NumPy not installed. Run: pip install numpy", "expected": "", "error": True}]))
+    print(json.dumps([{"passed": False, "output": "NumPy not available", "expected": "", "error": True}]))
     sys.exit(0)
 
 # ─── USER CODE ────────────────────────────
@@ -172,41 +169,38 @@ print(json.dumps(_results))
 `;
 }
 
-function runPython(userCode, functionName, testCases, timeoutMs = 10000) {
-  return new Promise((resolve) => {
-    const id      = crypto.randomBytes(8).toString('hex');
-    const tmpFile = path.join(os.tmpdir(), `overfit_${id}.py`);
-    const harness = buildHarness(userCode, functionName, testCases);
-
-    try {
-      fs.writeFileSync(tmpFile, harness, 'utf8');
-    } catch (e) {
-      return resolve({ systemError: 'Could not write temp file: ' + e.message });
-    }
-
-    const start = Date.now();
-    exec(`${PY_CMD} "${tmpFile}"`, { timeout: timeoutMs }, (err, stdout, stderr) => {
-      try { fs.unlinkSync(tmpFile); } catch {}
-      const runtime = Date.now() - start;
-
-      if (err && err.killed) {
-        return resolve({ systemError: 'Time Limit Exceeded', runtime });
-      }
-
-      const output = (stdout || '').trim();
-      if (!output) {
-        const errMsg = (stderr || err?.message || 'Unknown error').trim();
-        return resolve({ systemError: errMsg, runtime });
-      }
-
-      try {
-        const results = JSON.parse(output);
-        resolve({ results, runtime });
-      } catch {
-        resolve({ systemError: stderr || output, runtime });
-      }
+async function runPython(userCode, functionName, testCases, timeoutMs = 10000) {
+  const harness = buildHarness(userCode, functionName, testCases);
+  const start   = Date.now();
+  try {
+    const resp = await fetch('https://emkc.org/api/v2/piston/execute', {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        language: 'python',
+        version:  '3.10',
+        files: [{ name: 'main.py', content: harness }]
+      }),
+      signal: AbortSignal.timeout(timeoutMs)
     });
-  });
+    const data    = await resp.json();
+    const runtime = Date.now() - start;
+    const stdout  = (data.run?.stdout || '').trim();
+    const stderr  = (data.run?.stderr || '').trim();
+
+    if (data.run?.code !== 0 && !stdout) {
+      return { systemError: stderr || 'Execution failed', runtime };
+    }
+    if (!stdout) return { systemError: stderr || 'No output', runtime };
+    try {
+      const results = JSON.parse(stdout);
+      return { results, runtime };
+    } catch {
+      return { systemError: stderr || stdout, runtime };
+    }
+  } catch (e) {
+    return { systemError: e.message || 'Execution service unavailable', runtime: Date.now() - start };
+  }
 }
 
 // ── Auth Middleware ───────────────────────────────────────────────────────────
@@ -231,6 +225,25 @@ function optionalAuth(req, res, next) {
 }
 
 // ── Auth Routes ───────────────────────────────────────────────────────────────
+
+// ── Save / Load user code ─────────────────────────────────────────────────────
+
+app.post('/api/code/save', auth, async (req, res) => {
+  try {
+    const { slug, code } = req.body;
+    if (!slug || code === undefined) return res.status(400).json({ error: 'Missing slug or code' });
+    await User.findByIdAndUpdate(req.user.id, { $set: { [`savedCodes.${slug}`]: code } });
+    res.json({ success: true });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+app.get('/api/code/load/:slug', auth, async (req, res) => {
+  try {
+    const user = await User.findById(req.user.id).select('savedCodes');
+    const code = user?.savedCodes?.get(req.params.slug) || null;
+    res.json({ code });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
 
 app.post('/api/auth/register', async (req, res) => {
   try {
