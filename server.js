@@ -31,12 +31,17 @@ app.use(cors());
 app.use(express.static(path.join(__dirname, 'public')));
 
 // ── MongoDB ───────────────────────────────────────────────────────────────────
+if (!MONGO_URI) {
+  console.error('❌ MONGO_URI is not set');
+  process.exit(1);
+}
+
 mongoose.connect(MONGO_URI)
   .then(async () => {
     console.log('✅ Connected to MongoDB');
     await seedProblems();
   })
-  .catch(err => console.error('❌ MongoDB error:', err));
+  .catch(err => console.error('❌ MongoDB error:', err.message));
 
 // ── Schemas ───────────────────────────────────────────────────────────────────
 
@@ -169,38 +174,58 @@ print(json.dumps(_results))
 `;
 }
 
-async function runPython(userCode, functionName, testCases, timeoutMs = 10000) {
+async function runPython(userCode, functionName, testCases, timeoutMs = 12000) {
   const harness = buildHarness(userCode, functionName, testCases);
   const start   = Date.now();
-  try {
-    const resp = await fetch('https://emkc.org/api/v2/piston/execute', {
-      method:  'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        language: 'python',
-        version:  '3.10',
-        files: [{ name: 'main.py', content: harness }]
-      }),
-      signal: AbortSignal.timeout(timeoutMs)
-    });
-    const data    = await resp.json();
-    const runtime = Date.now() - start;
-    const stdout  = (data.run?.stdout || '').trim();
-    const stderr  = (data.run?.stderr || '').trim();
 
-    if (data.run?.code !== 0 && !stdout) {
-      return { systemError: stderr || 'Execution failed', runtime };
-    }
-    if (!stdout) return { systemError: stderr || 'No output', runtime };
+  // Try multiple Piston endpoints with retry
+  const ENDPOINTS = [
+    'https://emkc.org/api/v2/piston/execute',
+    'https://piston.rodeo/api/v2/execute',
+  ];
+
+  for (const endpoint of ENDPOINTS) {
     try {
-      const results = JSON.parse(stdout);
-      return { results, runtime };
-    } catch {
-      return { systemError: stderr || stdout, runtime };
+      const resp = await fetch(endpoint, {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          language: 'python',
+          version:  '3.10',
+          files: [{ name: 'main.py', content: harness }]
+        }),
+        signal: AbortSignal.timeout(timeoutMs)
+      });
+
+      if (!resp.ok) continue;
+
+      const data    = await resp.json();
+      const runtime = Date.now() - start;
+      const stdout  = (data.run?.stdout || '').trim();
+      const stderr  = (data.run?.stderr || '').trim();
+
+      if (!stdout && data.run?.code !== 0) {
+        // this endpoint failed, try next
+        continue;
+      }
+      if (!stdout) return { systemError: stderr || 'No output from code', runtime };
+
+      try {
+        const results = JSON.parse(stdout);
+        return { results, runtime };
+      } catch {
+        return { systemError: stderr || stdout, runtime };
+      }
+    } catch (e) {
+      // timeout or network error — try next endpoint
+      continue;
     }
-  } catch (e) {
-    return { systemError: e.message || 'Execution service unavailable', runtime: Date.now() - start };
   }
+
+  return {
+    systemError: 'Code execution service is temporarily unavailable. Please try again in a few seconds.',
+    runtime: Date.now() - start
+  };
 }
 
 // ── Auth Middleware ───────────────────────────────────────────────────────────
