@@ -20,8 +20,8 @@ const MONGO_URI        = process.env.MONGO_URI;
 const JWT_SECRET       = process.env.JWT_SECRET;
 const GROQ_API_KEY     = process.env.GROQ_API_KEY;
 
-// Python command — windows uses "python", unix uses "python3"
-const PY_CMD = process.platform === 'win32' ? 'python' : 'python3';
+// Python command — use full path for server compatibility
+const PY_CMD = process.platform === 'win32' ? 'python' : '/usr/bin/python3';
 
 // ── Middleware ────────────────────────────────────────────────────────────────
 app.use(express.json({ limit: '1mb' }));
