@@ -174,58 +174,41 @@ print(json.dumps(_results))
 `;
 }
 
-async function runPython(userCode, functionName, testCases, timeoutMs = 12000) {
-  const harness = buildHarness(userCode, functionName, testCases);
-  const start   = Date.now();
+function runPython(userCode, functionName, testCases, timeoutMs = 10000) {
+  return new Promise((resolve) => {
+    const id      = crypto.randomBytes(8).toString('hex');
+    const tmpFile = path.join(os.tmpdir(), `overfit_${id}.py`);
+    const harness = buildHarness(userCode, functionName, testCases);
 
-  // Try multiple Piston endpoints with retry
-  const ENDPOINTS = [
-    'https://emkc.org/api/v2/piston/execute',
-    'https://piston.rodeo/api/v2/execute',
-  ];
-
-  for (const endpoint of ENDPOINTS) {
     try {
-      const resp = await fetch(endpoint, {
-        method:  'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          language: 'python',
-          version:  '3.10',
-          files: [{ name: 'main.py', content: harness }]
-        }),
-        signal: AbortSignal.timeout(timeoutMs)
-      });
+      fs.writeFileSync(tmpFile, harness, 'utf8');
+    } catch (e) {
+      return resolve({ systemError: 'Could not write temp file: ' + e.message });
+    }
 
-      if (!resp.ok) continue;
-
-      const data    = await resp.json();
+    const start = Date.now();
+    exec(`python3 "${tmpFile}"`, { timeout: timeoutMs }, (err, stdout, stderr) => {
+      try { fs.unlinkSync(tmpFile); } catch {}
       const runtime = Date.now() - start;
-      const stdout  = (data.run?.stdout || '').trim();
-      const stderr  = (data.run?.stderr || '').trim();
 
-      if (!stdout && data.run?.code !== 0) {
-        // this endpoint failed, try next
-        continue;
+      if (err && err.killed) {
+        return resolve({ systemError: 'Time Limit Exceeded', runtime });
       }
-      if (!stdout) return { systemError: stderr || 'No output from code', runtime };
+
+      const output = (stdout || '').trim();
+      if (!output) {
+        const errMsg = (stderr || err?.message || 'Unknown error').trim();
+        return resolve({ systemError: errMsg, runtime });
+      }
 
       try {
-        const results = JSON.parse(stdout);
-        return { results, runtime };
+        const results = JSON.parse(output);
+        resolve({ results, runtime });
       } catch {
-        return { systemError: stderr || stdout, runtime };
+        resolve({ systemError: stderr || output, runtime });
       }
-    } catch (e) {
-      // timeout or network error — try next endpoint
-      continue;
-    }
-  }
-
-  return {
-    systemError: 'Code execution service is temporarily unavailable. Please try again in a few seconds.',
-    runtime: Date.now() - start
-  };
+    });
+  });
 }
 
 // ── Auth Middleware ───────────────────────────────────────────────────────────
