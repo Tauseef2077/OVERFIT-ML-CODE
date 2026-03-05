@@ -187,7 +187,7 @@ function runPython(userCode, functionName, testCases, timeoutMs = 10000) {
     }
 
     const start = Date.now();
-    exec(`python3 "${tmpFile}"`, { timeout: timeoutMs }, (err, stdout, stderr) => {
+    exec(`${PY_CMD} "${tmpFile}"`, { timeout: timeoutMs }, (err, stdout, stderr) => {
       try { fs.unlinkSync(tmpFile); } catch {}
       const runtime = Date.now() - start;
 
