@@ -704,8 +704,7 @@ document.addEventListener('click', e => { if (!e.target.closest('.hbg-wrap')) cl
 
 /* AUTH */
 async function goSolve() {
-  try { const r = await fetch('/api/auth/me'); if (r.ok) location.href = '/problems'; else location.href = '/login'; }
-  catch { location.href = '/login'; }
+  location.href = '/problems';
 }
 function toggleUserDD() {
   const dd = document.getElementById('nav-user-dd');

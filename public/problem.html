@@ -1525,7 +1525,7 @@ function selectCase(idx) {
 }
 
 async function submitCode() {
-  if (!currentUser) { alert('Please sign in to submit your solution.'); return; }
+  if (!currentUser) { showSignInModal(); return; }
   const btn = document.getElementById('submit-btn');
   const code = editor.getValue();
   if (!code.trim()) return;
@@ -2602,5 +2602,30 @@ init();
     </div>
   </div>
 </div>
+
+<!-- Sign-in required modal -->
+<div id="signin-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:9000;align-items:center;justify-content:center;">
+  <div style="background:var(--surface);border:1px solid var(--border2);border-radius:16px;padding:32px 28px 24px;max-width:360px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,0.5);text-align:center;">
+    <div style="width:52px;height:52px;border-radius:50%;background:var(--accent-faint);border:1px solid var(--accent-glow);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    </div>
+    <div style="font-size:1.05rem;font-weight:700;color:var(--text);margin-bottom:8px;">Sign in to Submit</div>
+    <div style="font-size:0.87rem;color:var(--muted2);line-height:1.55;margin-bottom:24px;">Create a free account to submit solutions, track your progress, and compete on the leaderboard.</div>
+    <div style="display:flex;gap:10px;justify-content:center;">
+      <button onclick="document.getElementById('signin-modal').style.display='none'" style="padding:9px 20px;border-radius:8px;border:1px solid var(--border2);background:transparent;color:var(--text2);font-size:0.85rem;font-weight:600;cursor:pointer;font-family:'Instrument Sans',sans-serif;">Cancel</button>
+      <button onclick="location.href='/login'" style="padding:9px 20px;border-radius:8px;border:none;background:var(--accent);color:var(--accent-text);font-size:0.85rem;font-weight:600;cursor:pointer;font-family:'Instrument Sans',sans-serif;">Sign In</button>
+      <button onclick="location.href='/login?tab=register'" style="padding:9px 20px;border-radius:8px;border:none;background:var(--accent-faint);border:1px solid var(--accent-glow);color:var(--accent);font-size:0.85rem;font-weight:600;cursor:pointer;font-family:'Instrument Sans',sans-serif;">Register</button>
+    </div>
+  </div>
+</div>
+<script>
+function showSignInModal() {
+  document.getElementById('signin-modal').style.display = 'flex';
+}
+document.addEventListener('click', e => {
+  const m = document.getElementById('signin-modal');
+  if (m && e.target === m) m.style.display = 'none';
+});
+</script>
 </body>
 </html>
