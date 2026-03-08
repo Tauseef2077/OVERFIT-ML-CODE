@@ -1125,5 +1125,6 @@ app.get('/problems',          (req, res) => res.sendFile(path.join(__dirname, 'p
 app.get('/problems/:slug',    (req, res) => res.sendFile(path.join(__dirname, 'public', 'problem.html')));
 app.get('/profile/:username', (req, res) => res.sendFile(path.join(__dirname, 'public', 'profile.html')));
 app.get('/settings',          (req, res) => res.sendFile(path.join(__dirname, 'public', 'settings.html')));
+app.get('/neural',            (req, res) => res.sendFile(path.join(__dirname, 'public', 'neural.html')));
 
 app.listen(PORT, () => console.log(`🚀 OVERFIT running at http://localhost:${PORT}`));
