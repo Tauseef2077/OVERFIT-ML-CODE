@@ -1,0 +1,1717 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="black">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OVERFIT — Neural Network Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#080b0d;--surface:#0f1318;--surface2:#141b20;--surface3:#1a2228;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.12);
+  --text:#e8f0f0;--text2:#9ab0bb;--muted:#4a6070;--muted2:#6a8090;
+  --accent:#00ff88;--accent-faint:rgba(0,255,136,0.08);--accent-glow:rgba(0,255,136,0.22);
+  --accent-text:#001a0d;
+  --backward:#ff6b35;--backward-faint:rgba(255,107,53,0.08);
+  --fail:#ff5f5f;--fail-faint:rgba(255,95,95,0.08);
+  --warn:#ffd166;--warn-faint:rgba(255,209,102,0.08);
+  --green:#00ff88;--red:#ff5f5f;--orange:#ff8c00;
+  --r:12px;--r2:8px;
+}
+[data-theme="white"]{
+  --bg:#f5f0eb;--surface:#ffffff;--surface2:#f0ece7;--surface3:#e8e3de;
+  --border:rgba(0,0,0,0.07);--border2:rgba(0,0,0,0.12);
+  --text:#1a1a2e;--text2:#5a6a7a;--muted:#aab0bb;--muted2:#8a9aaa;
+  --accent:#1a8a4a;--accent-faint:rgba(26,138,74,0.08);--accent-glow:rgba(26,138,74,0.2);
+  --accent-text:#ffffff;
+  --backward:#cc4400;--backward-faint:rgba(204,68,0,0.08);
+  --fail:#cc2200;--warn:#cc7700;
+  --green:#1a8a4a;--red:#cc2200;--orange:#cc7700;
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:'Instrument Sans',sans-serif}
+
+/* ── Nav ── */
+.nav{display:flex;align-items:center;gap:0;padding:0 20px;height:52px;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0;z-index:100}
+.nav-back{display:flex;align-items:center;gap:7px;color:var(--text2);font-size:0.82rem;font-weight:600;cursor:pointer;padding:6px 12px;border-radius:7px;transition:all .15s;border:1px solid transparent;text-decoration:none}
+.nav-back:hover{background:var(--surface2);color:var(--text);border-color:var(--border2)}
+.nav-back svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2}
+.nav-title{font-size:1.15rem;font-weight:500;color:var(--text);margin-left:16px;display:flex;align-items:center;gap:8px}
+.nav-badge{font-size:0.65rem;font-weight:700;background:var(--accent-faint);color:var(--accent);border:1px solid var(--accent-glow);padding:2px 8px;border-radius:999px;letter-spacing:0.06em}
+.nav-spacer{flex:1}
+.theme-btn{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:999px;background:rgba(255,255,255,0.07);border:1px solid var(--border2);cursor:pointer;transition:all .2s;backdrop-filter:blur(14px);margin-right:10px}
+.theme-btn svg{width:16px;height:16px;stroke:var(--text2);fill:none;stroke-width:1.5;transition:all .2s}
+.theme-btn:hover{background:var(--accent-faint);border-color:var(--accent-glow)}
+.theme-btn:hover svg{stroke:var(--accent)}
+/* ── Sign-in btn (homepage style) ── */
+.btn-ghost{background:transparent;border:1px solid var(--border2);color:var(--text2);padding:7px 18px;border-radius:999px;font-family:'Instrument Sans',sans-serif;font-size:0.85rem;font-weight:600;cursor:pointer;transition:all .2s;text-decoration:none;display:inline-flex;align-items:center;margin-right:8px}
+.btn-ghost:hover{border-color:var(--accent-glow);color:var(--accent);background:var(--accent-faint)}
+/* ── Theme panel (hamburger style) ── */
+.hbg-wrap{position:relative;margin-right:8px}
+.hamburger{width:36px;height:36px;border-radius:999px;background:rgba(255,255,255,0.07);border:1px solid var(--border2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;backdrop-filter:blur(14px)}
+[data-theme="white"] .hamburger{background:rgba(0,0,0,0.05);border-color:rgba(0,0,0,0.14)}
+.hamburger svg{width:17px;height:17px;stroke:var(--text2);fill:none;stroke-width:2;transition:stroke .2s}
+.hamburger:hover{background:var(--accent-faint);border-color:var(--accent-glow)}
+.hamburger:hover svg{stroke:var(--accent)}
+.theme-panel{position:absolute;top:calc(100% + 8px);right:0;background:var(--surface2);border:1px solid var(--border2);border-radius:12px;padding:10px;min-width:140px;z-index:600;box-shadow:0 12px 40px rgba(0,0,0,0.4);display:none}
+.theme-panel.open{display:block}
+.tp-label{font-size:0.65rem;font-weight:700;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;padding:2px 6px;display:block;margin-bottom:6px}
+.tp-option{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;cursor:pointer;transition:background .15s}
+.tp-option:hover{background:var(--bg)}
+.tp-option.active{background:var(--accent-faint)}
+.tp-swatch{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--border2);flex-shrink:0}
+.sw-black{background:#080b0d;border-color:#00ff8844}
+.sw-white{background:#f5f0eb;border-color:#1a8a4a44}
+.tp-name{font-size:0.8rem;font-weight:700;color:var(--text);flex:1}
+.tp-sub{font-size:0.68rem;color:var(--muted)}
+/* ── User pill ── */
+.user-pill{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.18);border-radius:999px;padding:0 12px 0 4px;height:36px;cursor:pointer;transition:all .2s;position:relative;backdrop-filter:blur(14px)}
+.user-pill:hover{border-color:rgba(255,255,255,0.35)}
+[data-theme="white"] .user-pill{background:rgba(0,0,0,0.05);border-color:rgba(0,0,0,0.14);color:var(--text2)}
+.avatar{width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--accent-text);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:0.7rem;font-weight:700;overflow:hidden;flex-shrink:0}
+.avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.user-dd{position:absolute;top:calc(100% + 8px);right:0;background:var(--surface2);border:1px solid var(--border2);border-radius:12px;min-width:130px;padding:6px;display:none;z-index:600;box-shadow:0 12px 40px rgba(0,0,0,0.4)}
+.user-dd.open{display:block}
+.dd-item{padding:9px 12px;border-radius:8px;font-size:0.84rem;font-weight:600;cursor:pointer;color:var(--text2);transition:all .15s;display:flex;align-items:center;gap:7px}
+.dd-item:hover{background:var(--bg);color:var(--text)}
+.dd-item.danger{color:var(--fail)}
+.dd-sep{height:1px;background:var(--border);margin:4px 8px}
+
+/* ── Main Layout ── */
+.page{display:grid;grid-template-columns:280px 1fr 320px;grid-template-rows:1fr 190px;height:calc(100vh - 52px);overflow:hidden}
+.left-panel{grid-column:1;grid-row:1/3;background:var(--surface);border-right:1px solid var(--border);overflow-y:auto;display:flex;flex-direction:column}
+.canvas-area{grid-column:2;grid-row:1;position:relative;background:var(--bg);overflow:hidden}
+.right-panel{grid-column:3;grid-row:1;background:var(--surface);border-left:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+.bottom-bar{grid-column:2/4;grid-row:2;background:var(--surface);border-top:1px solid var(--border);display:flex;overflow:hidden}
+
+/* ── Left Panel ── */
+.lp-section{padding:16px;border-bottom:1px solid var(--border)}
+.lp-label{font-family:'JetBrains Mono',monospace;font-size:0.6rem;letter-spacing:0.18em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+.layer-card{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r2);padding:12px 14px;margin-bottom:8px;position:relative;transition:border-color .2s}
+.layer-card:hover{border-color:var(--border2)}
+.layer-card.input-card{border-left:2px solid var(--accent)}
+.layer-card.hidden-card{border-left:2px solid var(--warn)}
+.layer-card.output-card{border-left:2px solid #a78bfa}
+.lc-header{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.lc-type{font-size:0.65rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase}
+.lc-type.input{color:var(--accent)}
+.lc-type.hidden{color:var(--warn)}
+.lc-type.output{color:#a78bfa}
+.lc-del{margin-left:auto;width:22px;height:22px;border-radius:5px;border:none;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--muted);transition:all .15s}
+.lc-del:hover{background:var(--fail-faint);color:var(--fail)}
+.lc-del svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2}
+.lc-row{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.lc-row:last-child{margin-bottom:0}
+.lc-key{font-size:0.75rem;color:var(--text2);width:72px;flex-shrink:0}
+.lc-val{flex:1}
+.nn-input{width:100%;background:var(--surface3);border:1px solid var(--border);border-radius:6px;padding:5px 9px;font-size:0.8rem;font-family:'JetBrains Mono',monospace;color:var(--text);outline:none;transition:border-color .2s}
+.nn-input::-webkit-inner-spin-button,.nn-input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.nn-input[type=number]{-moz-appearance:textfield}
+.stepper{display:flex;align-items:center;gap:6px;background:var(--surface3);border:1px solid var(--border);border-radius:6px;padding:2px 6px}
+.step-btn{width:22px;height:22px;border-radius:4px;border:none;background:var(--surface2);color:var(--text);font-size:1rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;line-height:1;font-family:monospace}
+.step-btn:hover{background:var(--accent-faint);color:var(--accent)}
+.step-val{font-family:'JetBrains Mono',monospace;font-size:0.82rem;color:var(--text);min-width:18px;text-align:center;font-weight:700}
+.nn-input:focus{border-color:var(--accent)}
+.nn-select{width:100%;background:var(--surface3);border:1px solid var(--border);border-radius:6px;padding:5px 9px;font-size:0.78rem;font-family:'Instrument Sans',sans-serif;color:var(--text);outline:none;cursor:pointer;transition:border-color .2s}
+.nn-select:focus{border-color:var(--accent)}
+.nn-slider{width:100%;accent-color:var(--accent);cursor:pointer;height:3px}
+.slider-val{font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:var(--accent);min-width:32px;text-align:right}
+.add-layer-btn{width:100%;padding:9px;border-radius:var(--r2);border:1px dashed var(--border2);background:transparent;color:var(--text2);font-size:0.8rem;font-weight:600;cursor:pointer;transition:all .2s;font-family:'Instrument Sans',sans-serif;display:flex;align-items:center;justify-content:center;gap:6px}
+.add-layer-btn:hover{border-color:var(--accent-glow);color:var(--accent);background:var(--accent-faint)}
+.add-layer-btn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2.5}
+
+/* Controls */
+.ctrl-row{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.ctrl-label{font-size:0.78rem;color:var(--text2);width:76px;flex-shrink:0}
+.run-btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:10px;border-radius:var(--r2);border:none;background:var(--accent);color:var(--accent-text);font-size:0.85rem;font-weight:700;cursor:pointer;transition:all .2s;font-family:'Instrument Sans',sans-serif;margin-bottom:8px}
+.run-btn:hover{filter:brightness(1.1);box-shadow:0 4px 20px var(--accent-glow)}
+.run-btn:disabled{opacity:0.5;cursor:not-allowed}
+.run-btn svg{width:14px;height:14px;fill:var(--accent-text)}
+.stop-btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:9px;border-radius:var(--r2);border:1px solid var(--fail);background:var(--fail-faint);color:var(--fail);font-size:0.82rem;font-weight:700;cursor:pointer;transition:all .2s;font-family:'Instrument Sans',sans-serif;margin-bottom:8px}
+.stop-btn:hover{background:rgba(255,95,95,0.15)}
+.reset-btn2{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:9px;border-radius:var(--r2);border:1px solid var(--border2);background:transparent;color:var(--text2);font-size:0.82rem;font-weight:600;cursor:pointer;transition:all .2s;font-family:'Instrument Sans',sans-serif}
+.reset-btn2:hover{border-color:var(--accent-glow);color:var(--accent);background:var(--accent-faint)}
+.status-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:0.72rem;font-weight:700;margin-bottom:12px}
+.status-pill.idle{background:var(--surface2);color:var(--muted)}
+.status-pill.forward{background:var(--accent-faint);color:var(--accent);border:1px solid var(--accent-glow)}
+.status-pill.backward{background:var(--backward-faint);color:var(--backward);border:1px solid rgba(255,107,53,0.3)}
+.status-pill.done{background:var(--accent-faint);color:var(--accent);border:1px solid var(--accent-glow)}
+.status-dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+.status-dot.pulse{animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+
+/* ── Canvas ── */
+#net-canvas{position:absolute;inset:0;cursor:default}
+
+/* ── Right Panel ── */
+.rp-tabs{display:flex;border-bottom:1px solid var(--border);flex-shrink:0}
+.rp-tab{flex:1;padding:10px;font-size:0.75rem;font-weight:700;color:var(--text2);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;text-align:center;letter-spacing:0.05em}
+.rp-tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.rp-content{flex:1;overflow-y:auto;padding:14px}
+
+/* Log entries */
+.log-epoch{font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:var(--text2);letter-spacing:0.12em;text-transform:uppercase;margin-bottom:6px;margin-top:14px;padding:5px 10px;background:var(--surface3);border-radius:4px;border-left:2px solid var(--accent);font-weight:700}
+.log-epoch:first-child{margin-top:0}
+.log-entry{border-radius:6px;padding:9px 11px;margin-bottom:6px;border:1px solid transparent;animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.log-entry.forward{background:rgba(0,255,136,0.04);border-color:rgba(0,255,136,0.1)}
+.log-entry.backward{background:rgba(255,107,53,0.04);border-color:rgba(255,107,53,0.1)}
+.log-entry.loss{background:rgba(255,209,102,0.04);border-color:rgba(255,209,102,0.1)}
+.log-header{font-size:0.7rem;font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:5px}
+.log-header.forward{color:var(--accent)}
+.log-header.backward{color:var(--backward)}
+.log-header.loss{color:var(--warn)}
+.log-line{font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:var(--text2);line-height:1.7;margin-bottom:1px}
+.log-line .val{color:var(--accent)}
+.log-line .val-back{color:var(--backward)}
+.log-line .dim{color:var(--muted)}
+.log-line .upd{color:#a78bfa}
+
+/* Formula entries */
+.formula-card{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r2);padding:12px 14px;margin-bottom:10px}
+.formula-title{font-size:0.72rem;font-weight:700;color:var(--text2);margin-bottom:8px;letter-spacing:0.05em;text-transform:uppercase}
+.formula-box{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:10px 12px;font-family:'JetBrains Mono',monospace;font-size:0.75rem;color:var(--accent);line-height:1.8}
+.formula-box .dim{color:var(--muted)}
+.formula-box sub{font-size:0.65em;vertical-align:sub}
+.formula-box sup{font-size:0.65em;vertical-align:super}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 2px;gap:1px}
+.frac-num{border-bottom:1px solid var(--accent);padding:0 2px;font-size:0.7em;text-align:center}
+.frac-den{padding:0 2px;font-size:0.7em;text-align:center}
+
+/* ── Bottom Bar ── */
+.loss-section{flex:1;min-width:0;padding:12px 16px;display:flex;flex-direction:column;border-left:1px solid var(--border)}
+.loss-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.loss-title{font-family:'JetBrains Mono',monospace;font-size:0.6rem;letter-spacing:0.16em;text-transform:uppercase;color:var(--muted)}
+.loss-val{font-family:'JetBrains Mono',monospace;font-size:0.82rem;font-weight:700;color:var(--accent)}
+#loss-canvas{width:100%;flex:1;display:block}
+.stats-section{flex:1;min-width:0;padding:12px 16px;border-left:1px solid var(--border);display:flex;flex-direction:column;gap:8px}
+.stat-item{display:flex;flex-direction:column;gap:2px}
+.stat-label{font-size:0.6rem;font-weight:600;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase}
+.stat-value{font-family:'JetBrains Mono',monospace;font-size:0.95rem;font-weight:700;color:var(--text)}
+.stat-value.accent{color:var(--accent)}
+.stat-value.orange{color:var(--backward)}
+.epoch-bar{height:3px;background:var(--border);border-radius:2px;overflow:hidden;margin-top:3px}
+.epoch-fill{height:100%;background:var(--accent);border-radius:2px;transition:width .3s;width:0%}
+/* Network info panel */
+.netinfo-section{flex:1;min-width:0;padding:12px 16px;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.netinfo-title{font-family:'JetBrains Mono',monospace;font-size:0.6rem;letter-spacing:0.16em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.netinfo-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.netinfo-card{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 10px}
+.netinfo-card-val{font-family:'JetBrains Mono',monospace;font-size:0.9rem;font-weight:700;color:var(--text);line-height:1}
+.netinfo-card-lbl{font-size:0.62rem;color:var(--muted);margin-top:3px}
+.netinfo-actrow{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
+.netinfo-act-pill{font-size:0.65rem;font-weight:700;padding:2px 7px;border-radius:999px;border:1px solid transparent}
+
+/* ── Edit Popup ── */
+.edit-popup{position:fixed;background:var(--surface);border:1px solid var(--border2);border-radius:10px;padding:14px 16px;z-index:500;box-shadow:0 12px 40px rgba(0,0,0,0.5);min-width:180px;animation:popIn .15s ease}
+@keyframes popIn{from{opacity:0;transform:scale(0.92)}to{opacity:1;transform:scale(1)}}
+.popup-title{font-size:0.7rem;font-weight:700;color:var(--text2);margin-bottom:10px;letter-spacing:0.08em;text-transform:uppercase}
+.popup-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.popup-label{font-size:0.75rem;color:var(--text2);width:60px;flex-shrink:0;font-family:'JetBrains Mono',monospace}
+.popup-input{width:60px;background:var(--surface2);border:1px solid var(--border2);border-radius:6px;padding:4px 6px;font-size:0.78rem;font-family:'JetBrains Mono',monospace;color:var(--accent);outline:none;text-align:center}
+.popup-input:focus{border-color:var(--accent)}
+.popup-input::-webkit-inner-spin-button,.popup-input::-webkit-outer-spin-button{-webkit-appearance:none}
+.popup-input[type=number]{-moz-appearance:textfield}
+.popup-stepper{display:flex;align-items:center;gap:4px}
+.popup-step{width:24px;height:24px;border-radius:5px;border:1px solid var(--border2);background:var(--surface2);color:var(--text);font-size:1rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;line-height:1;font-family:monospace;flex-shrink:0}
+.popup-step:hover{background:var(--accent-faint);color:var(--accent);border-color:var(--accent-glow)}
+.popup-apply{width:100%;padding:7px;border-radius:6px;border:none;background:var(--accent);color:var(--accent-text);font-size:0.78rem;font-weight:700;cursor:pointer;font-family:'Instrument Sans',sans-serif;margin-top:4px}
+.popup-apply:hover{filter:brightness(1.1)}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+::-webkit-scrollbar-thumb:hover{background:var(--muted)}
+
+/* ── Responsive ── */
+@media(max-width:900px){
+  .page{grid-template-columns:240px 1fr;grid-template-rows:1fr 160px 160px}
+  .right-panel{display:none}
+  .bottom-bar{grid-column:1/3}
+}
+
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a href="/problems" class="nav-back">
+    <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+    Problems
+  </a>
+  <div class="nav-title">
+    Neural Network Lab
+    
+  </div>
+  <div class="nav-spacer"></div>
+  <a href="/login" class="btn-ghost" id="nav-signin">Sign in</a>
+  <div class="hbg-wrap">
+    <div class="hamburger" id="hbg" onclick="toggleThemeMenu()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </div>
+    <div class="theme-panel" id="tp">
+      <span class="tp-label">Theme</span>
+      <div class="tp-option" data-t="black" onclick="pickTheme('black')">
+        <div class="tp-swatch sw-black"></div>
+        <span class="tp-name">Dark</span><span class="tp-sub">green</span>
+      </div>
+      <div class="tp-option" data-t="white" onclick="pickTheme('white')">
+        <div class="tp-swatch sw-white"></div>
+        <span class="tp-name">Light</span><span class="tp-sub">warm</span>
+      </div>
+    </div>
+  </div>
+  <div id="nav-user-pill" style="display:none;position:relative;margin-right:12px">
+    <div class="user-pill" onclick="toggleDD()">
+      <div class="avatar" id="nav-avatar"></div>
+      <span id="nav-username" style="font-size:0.83rem;color:var(--text)"></span>
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+    <div class="user-dd" id="u-dd">
+      <div class="dd-item" onclick="location.href='/profile/'+(window.currentUser?.username||'')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profile</div>
+      <div class="dd-item" onclick="location.href='/settings'"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Settings</div>
+      <div class="dd-sep"></div>
+      <div class="dd-item danger" onclick="doLogout()">Sign out</div>
+    </div>
+  </div>
+</nav>
+
+<div class="page">
+
+  <!-- LEFT PANEL -->
+  <aside class="left-panel">
+    <div class="lp-section">
+      <div class="lp-label">Architecture</div>
+      <div id="layer-cards"></div>
+      <button class="add-layer-btn" onclick="addHiddenLayer()">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add Hidden Layer
+      </button>
+    </div>
+
+    <div class="lp-section">
+      <div class="lp-label">Hyperparameters</div>
+      <div class="ctrl-row">
+        <span class="ctrl-label">Learning Rate</span>
+        <input type="range" class="nn-slider" id="lr-slider" min="0.001" max="1" step="0.001" value="0.1" oninput="S.lr=+this.value;document.getElementById('lr-val').textContent=this.value">
+        <span class="slider-val" id="lr-val">0.1</span>
+      </div>
+      <div class="ctrl-row">
+        <span class="ctrl-label">Epochs</span>
+        <input type="number" class="nn-input" id="epochs-input" value="100" min="1" max="100" style="width:80px" oninput="if(+this.value>100){this.value=100;showLimitToast('Max 100 epochs allowed');} S.maxEpochs=Math.min(100,+this.value||100);">
+        <span style="font-size:0.72rem;color:var(--muted)">max</span>
+      </div>
+      <div class="ctrl-row">
+        <span class="ctrl-label">Loss Fn</span>
+        <select class="nn-select" id="loss-select" onchange="S.lossType=this.value">
+          <option value="mse">MSE</option>
+          <option value="bce">Binary Cross-Entropy</option>
+        </select>
+      </div>
+      <div class="ctrl-row">
+        <span class="ctrl-label">Speed</span>
+        <input type="range" class="nn-slider" id="speed-slider" min="100" max="1200" step="50" value="600" oninput="A.stepDur=+this.value;document.getElementById('speed-val').textContent=(this.value>800?'Slow':this.value>400?'Medium':'Fast')">
+        <span class="slider-val" id="speed-val" style="min-width:48px">Medium</span>
+      </div>
+    </div>
+
+    <div class="lp-section" style="flex:1">
+      <div class="lp-label">Controls</div>
+      <div id="status-wrap">
+        <span class="status-pill idle" id="status-pill">
+          <span class="status-dot"></span>Idle
+        </span>
+      </div>
+      <button class="run-btn" id="run-btn" onclick="startTraining()">
+        <svg viewBox="0 0 24 24" width="14" height="14"><polygon points="5 3 19 12 5 21 5 3" fill="currentColor"/></svg>
+        Run Training
+      </button>
+      <button class="stop-btn" id="stop-btn" onclick="stopTraining()" style="display:none">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="var(--fail)"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+        Stop
+      </button>
+      <button class="reset-btn2" onclick="resetNetwork()">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.5"/></svg>
+        Reset Weights
+      </button>
+    </div>
+  </aside>
+
+  <!-- CANVAS -->
+  <div class="canvas-area">
+    <canvas id="net-canvas"></canvas>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="right-panel">
+    <div class="rp-tabs">
+      <div class="rp-tab active" id="tab-log" onclick="switchTab('log')">Calculations</div>
+      <div class="rp-tab" id="tab-formula" onclick="switchTab('formula')">Formulas</div>
+    </div>
+    <div class="rp-content" id="log-panel">
+      <div style="color:var(--muted);font-size:0.8rem;margin-top:20px;text-align:center;line-height:1.7">
+        Click <strong style="color:var(--text)">Run Training</strong> to see<br>step-by-step calculations
+      </div>
+    </div>
+    <div class="rp-content" id="formula-panel" style="display:none">
+      <!-- Formulas added by JS -->
+    </div>
+  </div>
+
+  <!-- BOTTOM BAR -->
+  <div class="bottom-bar">
+    <div class="netinfo-section">
+      <div class="netinfo-title">Network Architecture</div>
+      <div class="netinfo-grid" id="netinfo-grid">
+        <div class="netinfo-card"><div class="netinfo-card-val" id="ni-params">—</div><div class="netinfo-card-lbl">Parameters</div></div>
+        <div class="netinfo-card"><div class="netinfo-card-val" id="ni-layers">—</div><div class="netinfo-card-lbl">Layers</div></div>
+        <div class="netinfo-card"><div class="netinfo-card-val" id="ni-neurons">—</div><div class="netinfo-card-lbl">Total Neurons</div></div>
+        <div class="netinfo-card"><div class="netinfo-card-val" id="ni-depth">—</div><div class="netinfo-card-lbl">Depth</div></div>
+      </div>
+      <div>
+        <div class="netinfo-title" style="margin-bottom:5px">Activations Used</div>
+        <div class="netinfo-actrow" id="ni-acts"></div>
+      </div>
+    </div>
+    <div class="stats-section">
+      <div class="stat-item">
+        <span class="stat-label">Epoch</span>
+        <span class="stat-value" id="stat-epoch">0 / 100</span>
+        <div class="epoch-bar"><div class="epoch-fill" id="epoch-fill"></div></div>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Current Loss</span>
+        <span class="stat-value accent" id="stat-loss">—</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Output</span>
+        <span class="stat-value orange" id="stat-output">—</span>
+      </div>
+    </div>
+    <div class="loss-section">
+      <div class="loss-header">
+        <span class="loss-title">Loss Curve</span>
+        <span class="loss-val" id="loss-display">—</span>
+      </div>
+      <canvas id="loss-canvas"></canvas>
+    </div>
+  </div>
+
+</div>
+
+<!-- Edit Popup -->
+<div id="edit-popup" class="edit-popup" style="display:none">
+  <div class="popup-title" id="popup-title">Edit Value</div>
+  <div id="popup-fields"></div>
+  <button class="popup-apply" onclick="applyEdit()">Apply</button>
+</div>
+
+<script>
+
+// ─────────────────────────────────────────────────────────────
+//  OVERFIT — Neural Network Lab
+//  Forward pass, backward pass, loss graph, drag & drop
+// ─────────────────────────────────────────────────────────────
+
+// ── State ──────────────────────────────────────────────────────
+const S = {
+  _hoveredEdge: null,
+  layers: [
+    { type:'input',  size:2 },
+    { type:'hidden', size:3, activation:'relu',    dropout:0 },
+    { type:'hidden', size:3, activation:'relu',    dropout:0 },
+    { type:'output', size:1, activation:'sigmoid' }
+  ],
+  inputs:  [0.5, 0.3],
+  targets: [1.0],
+  weights:     [],   // S.weights[l][j][i]  layer l neuron j from neuron i
+  biases:      [],   // S.biases[l][j]
+  activations: [],   // S.activations[l][j]  post-activation
+  zValues:     [],   // S.zValues[l][j]      pre-activation
+  dropMasks:   [],   // S.dropMasks[l][j]    1=kept, 0=dropped
+  lr:          0.1,
+  maxEpochs:   100,
+  lossType:    'mse',
+  running:     false,
+  lossHistory: [],
+  epoch:       0,
+};
+
+// ── Animation State ─────────────────────────────────────────────
+const A = {
+  stepDur:     600,
+  activeLayer: -1,
+  phase:       'none',  // 'forward'|'backward'|'none'
+  signals:     [],      // {from:{x,y}, to:{x,y}, t, color}
+};
+
+// ── Canvas Setup ────────────────────────────────────────────────
+let canvas, ctx, lossCanvas, lossCtx;
+let logicalW=800, logicalH=500;
+let nodePos = [];   // nodePos[l][j] = {x,y}
+let dragState = null;
+let popupTarget = null;
+
+// ── Activation Functions ────────────────────────────────────────
+const ACT = {
+  sigmoid: {
+    fn:     x => 1/(1+Math.exp(-x)),
+    deriv:  x => { const s=1/(1+Math.exp(-x)); return s*(1-s); },
+    label:  'Sigmoid',
+    color:  '#00ff88',
+  },
+  relu: {
+    fn:     x => Math.max(0,x),
+    deriv:  x => x>0?1:0,
+    label:  'ReLU',
+    color:  '#ffd166',
+  },
+  leaky_relu: {
+    fn:     (x,a=0.01) => x>=0?x:a*x,
+    deriv:  (x,a=0.01) => x>=0?1:a,
+    label:  'Leaky ReLU',
+    color:  '#ff9a3c',
+  },
+  tanh: {
+    fn:     x => Math.tanh(x),
+    deriv:  x => 1-Math.tanh(x)**2,
+    label:  'Tanh',
+    color:  '#a78bfa',
+  },
+  linear: {
+    fn:     x => x,
+    deriv:  _x => 1,
+    label:  'Linear',
+    color:  '#9ab0bb',
+  },
+  softmax: {
+    fn:     null,   // handled separately at layer level
+    deriv:  null,
+    label:  'Softmax',
+    color:  '#f472b6',
+  },
+};
+
+// ── Weight Initialization ───────────────────────────────────────
+function xavierRand(fanIn, fanOut) {
+  const lim = Math.sqrt(6/(fanIn+fanOut));
+  return (Math.random()*2-1)*lim;
+}
+
+function initWeights() {
+  S.weights = [];
+  S.biases  = [];
+  S.activations = S.layers.map(l => new Array(l.size).fill(0));
+  S.zValues     = S.layers.map(l => new Array(l.size).fill(0));
+  S.dropMasks   = S.layers.map(l => new Array(l.size).fill(1));
+
+  // Layer 0 = input, no weights/biases
+  S.weights.push(null);
+  S.biases.push(null);
+
+  for (let l=1; l<S.layers.length; l++) {
+    const fanIn  = S.layers[l-1].size;
+    const fanOut = S.layers[l].size;
+    const W = Array.from({length:fanOut}, () =>
+      Array.from({length:fanIn},  () => xavierRand(fanIn, fanOut))
+    );
+    const b = new Array(fanOut).fill(0);
+    S.weights.push(W);
+    S.biases.push(b);
+  }
+
+  // Seed activations with inputs
+  for (let i=0; i<S.layers[0].size; i++) {
+    S.activations[0][i] = S.inputs[i] || 0;
+  }
+}
+
+// ── Forward Pass (one full pass, no animation) ──────────────────
+function forwardPassFull() {
+  for (let i=0; i<S.layers[0].size; i++)
+    S.activations[0][i] = S.inputs[i] || 0;
+
+  for (let l=1; l<S.layers.length; l++) {
+    const layer  = S.layers[l];
+    const actFn  = ACT[layer.activation]?.fn;
+    const isOut  = layer.type === 'output';
+    const drop   = layer.dropout || 0;
+    const keepP  = 1-drop;
+
+    if (layer.activation === 'softmax' && isOut) {
+      // Compute z first
+      for (let j=0; j<layer.size; j++) {
+        let z = S.biases[l][j];
+        for (let i=0; i<S.layers[l-1].size; i++)
+          z += S.weights[l][j][i] * S.activations[l-1][i];
+        S.zValues[l][j] = z;
+      }
+      // Softmax over z
+      const exps = S.zValues[l].map(z => Math.exp(z - Math.max(...S.zValues[l])));
+      const sum  = exps.reduce((a,b)=>a+b,0);
+      for (let j=0; j<layer.size; j++) {
+        S.activations[l][j] = exps[j]/sum;
+        S.dropMasks[l][j] = 1;
+      }
+    } else {
+      for (let j=0; j<layer.size; j++) {
+        let z = S.biases[l][j];
+        for (let i=0; i<S.layers[l-1].size; i++)
+          z += S.weights[l][j][i] * S.activations[l-1][i];
+        S.zValues[l][j] = z;
+        let a = actFn ? actFn(z, layer.alpha||0.01) : z;
+        // Dropout (training mode)
+        let mask = 1;
+        if (drop>0 && S.running && !isOut) {
+          mask = Math.random() < keepP ? 1 : 0;
+          if (mask) a = a/keepP; else a = 0;
+        }
+        S.activations[l][j] = a;
+        S.dropMasks[l][j]   = mask;
+      }
+    }
+  }
+}
+
+// ── Loss ────────────────────────────────────────────────────────
+function computeLoss() {
+  const out = S.activations[S.layers.length-1];
+  const tgt = S.targets;
+  if (S.lossType === 'bce') {
+    let sum=0;
+    for (let i=0; i<out.length; i++) {
+      const p = Math.max(1e-9, Math.min(1-1e-9, out[i]));
+      sum += -(tgt[i]*Math.log(p)+(1-tgt[i])*Math.log(1-p));
+    }
+    return sum/out.length;
+  }
+  let sum=0;
+  for (let i=0; i<out.length; i++) sum += (out[i]-tgt[i])**2;
+  return sum/out.length;
+}
+
+// ── Backward Pass ───────────────────────────────────────────────
+function backwardPassFull() {
+  const L  = S.layers.length-1;
+  const dW = S.weights.map(w => w ? w.map(r=>r.map(()=>0)) : null);
+  const db = S.biases.map(b => b ? b.map(()=>0) : null);
+  let delta = new Array(S.layers[L].size);
+
+  // Output layer delta
+  const outAct = S.layers[L].activation;
+  const outA   = S.activations[L];
+  for (let j=0; j<S.layers[L].size; j++) {
+    let dLoss;
+    if (S.lossType==='bce') {
+      const p = Math.max(1e-9, Math.min(1-1e-9, outA[j]));
+      dLoss = -(S.targets[j]/p - (1-S.targets[j])/(1-p)) / S.layers[L].size;
+    } else {
+      dLoss = 2*(outA[j]-S.targets[j])/S.layers[L].size;
+    }
+    const dAct = ACT[outAct]?.deriv ? ACT[outAct].deriv(S.zValues[L][j], S.layers[L].alpha||0.01) : 1;
+    delta[j] = dLoss * dAct;
+  }
+
+  for (let l=L; l>=1; l--) {
+    for (let j=0; j<S.layers[l].size; j++) {
+      db[l][j] = delta[j];
+      for (let i=0; i<S.layers[l-1].size; i++) {
+        dW[l][j][i] = delta[j] * S.activations[l-1][i];
+      }
+    }
+    // Propagate delta to previous layer
+    if (l>1) {
+      const prevDelta = new Array(S.layers[l-1].size).fill(0);
+      const prevAct   = S.layers[l-1].activation;
+      for (let i=0; i<S.layers[l-1].size; i++) {
+        for (let j=0; j<S.layers[l].size; j++)
+          prevDelta[i] += S.weights[l][j][i] * delta[j];
+        const dAct = ACT[prevAct]?.deriv ? ACT[prevAct].deriv(S.zValues[l-1][i], S.layers[l-1].alpha||0.01) : 1;
+        prevDelta[i] *= dAct * S.dropMasks[l-1][i];
+      }
+      delta = prevDelta;
+    }
+  }
+
+  // Update weights
+  for (let l=1; l<S.layers.length; l++) {
+    for (let j=0; j<S.layers[l].size; j++) {
+      S.biases[l][j] -= S.lr * db[l][j];
+      for (let i=0; i<S.layers[l-1].size; i++)
+        S.weights[l][j][i] -= S.lr * dW[l][j][i];
+    }
+  }
+  return { dW, db };
+}
+
+// ── Canvas Colors ────────────────────────────────────────────────
+function C() {
+  const dark = document.documentElement.dataset.theme !== 'white';
+  return {
+    bg:       dark?'#080b0d':'#f5f0eb',
+    surface:  dark?'#0f1318':'#ffffff',
+    surface2: dark?'#141b20':'#f0ece7',
+    text:     dark?'#e8f0f0':'#1a1a2e',
+    text2:    dark?'#9ab0bb':'#5a6a7a',
+    muted:    dark?'#4a6070':'#aab0bb',
+    accent:   dark?'#00ff88':'#1a8a4a',
+    accentG:  dark?'rgba(0,255,136,':'rgba(26,138,74,',
+    backward: dark?'#ff6b35':'#cc4400',
+    backwardG:dark?'rgba(255,107,53,':'rgba(204,68,0,',
+    neg:      dark?'rgba(255,95,95,':'rgba(220,50,50,',
+    posEdge:  dark?'rgba(0,255,136,':'rgba(26,138,74,',
+    negEdge:  dark?'rgba(255,95,95,':'rgba(220,50,50,',
+    grid:     dark?'rgba(255,255,255,0.025)':'rgba(0,0,0,0.04)',
+    nodeStroke:dark?'rgba(255,255,255,0.15)':'rgba(0,0,0,0.12)',
+    nodeFill: dark?'rgba(20,27,32,0.9)':'rgba(255,255,255,0.95)',
+  };
+}
+
+// ── Compute Node Positions ────────────────────────────────────────
+function computeLayout() {
+  const W = logicalW, H = logicalH;
+  const padX = 80, padY = 60;
+  const cols  = S.layers.length;
+  const colW  = (W - padX*2) / (cols-1||1);
+
+  nodePos = S.layers.map((layer, l) => {
+    const n    = layer.size;
+    const x    = l===0 ? padX : l===(cols-1) ? W-padX : padX + l*colW;
+    // Use generous spacing — at least 70px per node gap, fills the canvas height
+    const availH = H - padY*2;
+    const minGap = 70, maxGap = Math.floor(availH / Math.max(1, n-1));
+    const gap    = n===1 ? 0 : Math.min(maxGap, Math.max(minGap, Math.floor(availH / Math.max(2, n))));
+    const spread = n===1 ? 0 : gap*(n-1);
+    const startY = H/2 - spread/2;
+    return Array.from({length:n}, (_,j) => ({
+      x: x,
+      y: n===1 ? H/2 : startY + j*gap,
+    }));
+  });
+}
+
+// ── Draw Functions ────────────────────────────────────────────────
+function drawEdge(x1,y1,x2,y2,weight,glow,phase,progress,edgeHit) {
+  const c = C();
+  const absW  = Math.min(3.5, Math.abs(weight));
+  const alpha = 0.12 + absW*0.18;
+  const base  = weight>=0 ? c.posEdge : c.negEdge;
+
+  ctx.save();
+
+  // Glow pass
+  if (glow) {
+    const gc = phase==='backward'?c.backwardG:c.accentG;
+    ctx.beginPath();
+    ctx.moveTo(x1,y1);
+    ctx.lineTo(x2,y2);
+    ctx.strokeStyle = gc+'0.4)';
+    ctx.lineWidth   = 7;
+    ctx.shadowColor = gc+'0.9)';
+    ctx.shadowBlur  = 14;
+    ctx.stroke();
+    ctx.shadowBlur  = 0;
+  }
+
+  // Highlighted edge (clicked)
+  if (edgeHit) {
+    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2);
+    ctx.strokeStyle = c.accentG+'0.5)'; ctx.lineWidth=4; ctx.stroke();
+  }
+
+  // Main edge
+  ctx.beginPath();
+  ctx.moveTo(x1,y1);
+  ctx.lineTo(x2,y2);
+  ctx.strokeStyle = base + (glow?'0.95)':edgeHit?'0.85)':alpha+')');
+  ctx.lineWidth   = glow ? 2.5 : edgeHit ? 2 : Math.max(0.6, absW*0.7);
+  ctx.stroke();
+
+  // Signal particle travelling along edge
+  if (glow && progress!=null && progress>=0 && progress<=1) {
+    const px = x1+(x2-x1)*progress;
+    const py = y1+(y2-y1)*progress;
+    const sc = phase==='backward'?c.backward:c.accent;
+    const grd= ctx.createRadialGradient(px,py,0,px,py,9);
+    grd.addColorStop(0, sc);
+    grd.addColorStop(0.5, sc.replace(')',',0.5)').replace('rgb','rgba'));
+    grd.addColorStop(1, 'transparent');
+    ctx.fillStyle = grd;
+    ctx.beginPath(); ctx.arc(px,py,9,0,Math.PI*2); ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawNode(x,y,layer,idx,isActive,phase) {
+  const c   = C();
+  const val = S.activations[layer]?.[idx];
+  const nr  = 22;
+
+  ctx.save();
+  // Glow ring
+  if (isActive) {
+    const gc  = phase==='backward' ? c.backward : c.accent;
+    const grd = ctx.createRadialGradient(x,y,nr,x,y,nr+20);
+    grd.addColorStop(0, phase==='backward'?'rgba(255,107,53,0.3)':'rgba(0,255,136,0.25)');
+    grd.addColorStop(1, 'transparent');
+    ctx.fillStyle=grd; ctx.beginPath(); ctx.arc(x,y,nr+20,0,Math.PI*2); ctx.fill();
+  }
+
+  // Dropped out node (grey)
+  const dropped = layer>0 && S.dropMasks[layer]?.[idx]===0;
+
+  // Node fill
+  const grd = ctx.createRadialGradient(x-nr*0.3, y-nr*0.3, 0, x, y, nr);
+  if (dropped) {
+    grd.addColorStop(0, 'rgba(100,100,100,0.3)');
+    grd.addColorStop(1, 'rgba(50,50,50,0.5)');
+  } else if (isActive) {
+    const cA = phase==='backward'?'rgba(255,107,53,0.55)':'rgba(0,255,136,0.5)';
+    const cB = phase==='backward'?'rgba(255,107,53,0.25)':'rgba(0,255,136,0.2)';
+    grd.addColorStop(0, cA);
+    grd.addColorStop(1, cB);
+  } else {
+    grd.addColorStop(0, c.surface2);
+    grd.addColorStop(1, c.surface);
+  }
+  ctx.fillStyle=grd;
+  ctx.beginPath(); ctx.arc(x,y,nr,0,Math.PI*2); ctx.fill();
+
+  // Border
+  const bClr = dropped ? 'rgba(100,100,100,0.3)' :
+               isActive ? (phase==='backward'?c.backward:c.accent) :
+               c.nodeStroke;
+  ctx.strokeStyle=bClr; ctx.lineWidth = isActive?3:1;
+  ctx.beginPath(); ctx.arc(x,y,nr,0,Math.PI*2); ctx.stroke();
+
+  // Value text
+  const layerObj = S.layers[layer];
+  let txt = val!==undefined ? val.toFixed(3) : '?';
+  if (layerObj.type==='input') txt = (S.inputs[idx]||0).toFixed(2);
+
+  const txtColor = dropped ? c.muted :
+                  isActive ? (phase==='backward'?c.backward:c.accent) :
+                  layer===0 ? c.text : c.text;
+  ctx.font = isActive ? `700 10px 'JetBrains Mono',monospace` : `600 9.5px 'JetBrains Mono',monospace`;
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  // Solid pill background behind text so value always readable
+  const tw2=ctx.measureText(txt).width+8;
+  ctx.fillStyle=dropped?'rgba(20,20,20,0.7)':isActive?
+    (phase==='backward'?'rgba(255,107,53,0.85)':'rgba(0,255,136,0.85)'):
+    (document.documentElement.dataset.theme==='white'?'rgba(255,255,255,0.92)':'rgba(10,16,20,0.88)');
+  ctx.beginPath(); ctx.roundRect(x-tw2/2,y-7,tw2,14,4); ctx.fill();
+  ctx.fillStyle=dropped?c.muted:isActive?
+    (document.documentElement.dataset.theme==='white'?'#fff':'#000'):
+    txtColor;
+  ctx.fillText(txt, x, y);
+
+  // Layer label (above first node in each layer)
+  if (idx===0) {
+    const lbl = layerObj.type==='input' ? 'INPUT' :
+                layerObj.type==='output' ? 'OUTPUT' :
+                'HIDDEN '+(layer);
+    ctx.fillStyle=c.muted; ctx.font=`500 8.5px 'JetBrains Mono',monospace`;
+    ctx.textAlign='center'; ctx.textBaseline='bottom';
+    ctx.fillText(lbl, x, y-nr-6);
+    if (layerObj.type!=='input') {
+      const aLbl = layerObj.activation ? ACT[layerObj.activation]?.label||'' : '';
+      ctx.fillStyle=ACT[layerObj.activation]?.color||c.muted;
+      ctx.font=`600 8px 'JetBrains Mono',monospace`;
+      ctx.fillText(aLbl, x, y-nr-17);
+    }
+  }
+  // Bias label (below)
+  if (layer>0 && S.biases[layer]?.[idx]!==undefined) {
+    const bv = S.biases[layer][idx];
+    ctx.fillStyle=c.muted; ctx.font=`400 8px 'JetBrains Mono',monospace`;
+    ctx.textAlign='center'; ctx.textBaseline='top';
+    ctx.fillText('b='+bv.toFixed(2), x, y+nr+4);
+  }
+
+  ctx.restore();
+}
+
+// ── Weight labels on edges ────────────────────────────────────────
+function drawWeightLabels(l, highlight) {
+  const c = C();
+  if (!nodePos[l]||!nodePos[l-1]) return;
+  // Track used midpoint positions to offset overlapping labels
+  const used = [];
+  for (let j=0; j<S.layers[l].size; j++) {
+    for (let i=0; i<S.layers[l-1].size; i++) {
+      const p1=nodePos[l-1][i], p2=nodePos[l][j];
+      let mx=(p1.x+p2.x)/2, my=(p1.y+p2.y)/2;
+      const w=S.weights[l]?.[j]?.[i];
+      if (w===undefined) continue;
+      // Check for overlapping labels and stagger vertically
+      let offset=0;
+      for (const u of used) {
+        if (Math.hypot(u.x-mx, u.y-my)<14) { offset += (offset>=0?1:-1)*14; }
+      }
+      my += offset;
+      used.push({x:mx,y:my});
+      ctx.save();
+      ctx.font=`600 8px 'JetBrains Mono',monospace`;
+      ctx.textAlign='center'; ctx.textBaseline='middle';
+      const lbl=w.toFixed(2);
+      const tw=ctx.measureText(lbl).width+8;
+      // Pill background — solid, opaque
+      ctx.fillStyle=c.surface;
+      ctx.beginPath(); ctx.roundRect(mx-tw/2,my-7,tw,14,4); ctx.fill();
+      // Thin border
+      ctx.strokeStyle=highlight?(w>=0?c.accentG+'0.4)':c.neg+'0.3)'):c.accentG+'0.15)';
+      ctx.lineWidth=1; ctx.stroke();
+      // Text
+      ctx.fillStyle=highlight?(w>=0?c.accent:c.neg+'0.95)'):c.text2;
+      ctx.fillText(lbl,mx,my);
+      ctx.restore();
+    }
+  }
+}
+
+// ── Main Render ───────────────────────────────────────────────────
+function render(activeLayer=-1, signalProgress=null, phase='none') {
+  const c = C();
+  const W=logicalW, H=logicalH;
+  ctx.clearRect(0,0,W,H);
+
+  // Grid dots
+  ctx.fillStyle=c.grid;
+  for(let x=0;x<W;x+=40) for(let y=0;y<H;y+=40) {
+    ctx.beginPath(); ctx.arc(x,y,1,0,Math.PI*2); ctx.fill();
+  }
+
+  if (!nodePos.length) return;
+
+  // Draw all edges
+  for (let l=1; l<S.layers.length; l++) {
+    const glowL = phase==='forward' ? activeLayer : (phase==='backward' ? S.layers.length-activeLayer-1+1 : -1);
+    const isGlow= l===glowL || (phase==='forward' && l===activeLayer) || (phase==='backward' && l===(S.layers.length-activeLayer));
+
+    for (let j=0; j<S.layers[l].size; j++) {
+      for (let i=0; i<S.layers[l-1].size; i++) {
+        const p1=nodePos[l-1][i], p2=nodePos[l][j];
+        const w=S.weights[l]?.[j]?.[i]||0;
+        const edgeHit=S._hoveredEdge&&S._hoveredEdge.l===l&&S._hoveredEdge.j===j&&S._hoveredEdge.i===i;
+        drawEdge(p1.x,p1.y,p2.x,p2.y,w,isGlow,phase,signalProgress,edgeHit);
+      }
+    }
+    // Weight labels — always show on all layers, highlight active
+    drawWeightLabels(l, isGlow);
+  }
+
+  updateNetInfo();
+  // Draw all nodes
+  for (let l=0; l<S.layers.length; l++) {
+    const layerActive = (phase==='forward' && l===activeLayer) ||
+                        (phase==='backward' && l===(S.layers.length-1-activeLayer+1)) ||
+                        (phase==='forward' && l===activeLayer-1) ||
+                        (phase==='backward' && l===(S.layers.length-activeLayer));
+    for (let j=0; j<S.layers[l].size; j++) {
+      const p=nodePos[l][j];
+      drawNode(p.x,p.y,l,j,layerActive,phase);
+    }
+  }
+}
+
+// ── Animation: animate one layer step ─────────────────────────────
+function animateStep(activeL, phase, dur) {
+  return new Promise(resolve => {
+    const start = performance.now();
+    function tick(now) {
+      const t = Math.min(1,(now-start)/dur);
+      render(activeL, t, phase);
+      if(t<1) requestAnimationFrame(tick); else resolve();
+    }
+    requestAnimationFrame(tick);
+  });
+}
+
+// ── Forward Pass Annotated ─────────────────────────────────────────
+async function animatedForward(logEntries, epoch) {
+  for (let i=0; i<S.layers[0].size; i++)
+    S.activations[0][i] = S.inputs[i]||0;
+
+  const lines = [];
+  lines.push({ phase:'forward', epoch, header:`Layer 1 (Input)`, lines:
+    S.inputs.map((v,i)=>`x<sub>${i+1}</sub> = <span class="val">${v.toFixed(4)}</span>`) });
+
+  for (let l=1; l<S.layers.length; l++) {
+    await animateStep(l, 'forward', A.stepDur);
+    if (!S.running && epoch>0) return;
+
+    const layer  = S.layers[l];
+    const actKey = layer.activation||'linear';
+    const actFn  = ACT[actKey]?.fn || (x=>x);
+    const entLines = [];
+
+    if (actKey==='softmax' && layer.type==='output') {
+      const zArr=[];
+      for (let j=0; j<layer.size; j++) {
+        let z=S.biases[l][j];
+        for (let i=0; i<S.layers[l-1].size; i++) z+=S.weights[l][j][i]*S.activations[l-1][i];
+        S.zValues[l][j]=z; zArr.push(z);
+      }
+      const exps=zArr.map(z=>Math.exp(z-Math.max(...zArr)));
+      const sum=exps.reduce((a,b)=>a+b,0);
+      for (let j=0; j<layer.size; j++) {
+        S.activations[l][j]=exps[j]/sum;
+        entLines.push(`z<sub>${j+1}</sub> = <span class="val">${S.zValues[l][j].toFixed(4)}</span>  →  softmax = <span class="val">${S.activations[l][j].toFixed(4)}</span>`);
+      }
+    } else {
+      for (let j=0; j<layer.size; j++) {
+        let z=S.biases[l][j];
+        const parts=[];
+        for (let i=0; i<S.layers[l-1].size; i++) {
+          z += S.weights[l][j][i]*S.activations[l-1][i];
+          if (j===0) parts.push(`(${S.weights[l][j][i].toFixed(3)}×${S.activations[l-1][i].toFixed(3)})`);
+        }
+        S.zValues[l][j]=z;
+        const a = actFn(z, layer.alpha||0.01);
+        const drop = layer.dropout||0;
+        let finalA=a, mask=1;
+        if (drop>0 && l<S.layers.length-1) {
+          mask=Math.random()<(1-drop)?1:0;
+          finalA = mask ? a/(1-drop) : 0;
+        }
+        S.activations[l][j]=finalA;
+        S.dropMasks[l][j]=mask;
+        const dropStr = mask===0 ? ` <span class="dim">[DROPPED]</span>` : '';
+        entLines.push(`z<sub>${j+1}</sub> = <span class="val">${z.toFixed(4)}</span>  →  ${ACT[actKey]?.label||'f'}(z) = <span class="val">${finalA.toFixed(4)}</span>${dropStr}`);
+      }
+    }
+
+    lines.push({ phase:'forward', epoch, header:`Layer ${l+1} (${layer.type==='output'?'Output':'Hidden'}) — ${ACT[actKey]?.label||actKey}`, lines: entLines });
+  }
+
+  logEntries.push(...lines);
+  renderLog(logEntries, epoch);
+}
+
+// ── Backward Pass Annotated ─────────────────────────────────────────
+async function animatedBackward(logEntries, epoch) {
+  const L   = S.layers.length-1;
+  const dW  = S.weights.map(w=>w?w.map(r=>r.map(()=>0)):null);
+  const db  = S.biases.map(b=>b?b.map(()=>0):null);
+  let delta = new Array(S.layers[L].size);
+
+  // Output delta
+  const outActKey = S.layers[L].activation||'linear';
+  const outA=S.activations[L];
+  for (let j=0; j<S.layers[L].size; j++) {
+    let dLoss;
+    if (S.lossType==='bce') {
+      const p=Math.max(1e-9,Math.min(1-1e-9,outA[j]));
+      dLoss = -(S.targets[j]/p-(1-S.targets[j])/(1-p))/S.layers[L].size;
+    } else { dLoss=2*(outA[j]-S.targets[j])/S.layers[L].size; }
+    const dAct = ACT[outActKey]?.deriv ? ACT[outActKey].deriv(S.zValues[L][j],S.layers[L].alpha||0.01) : 1;
+    delta[j]=dLoss*dAct;
+  }
+
+  const backLines=[];
+  const lossVal=computeLoss();
+  backLines.push({phase:'loss', epoch, header:'Loss Computed',
+    lines:[`L = <span class="val">${lossVal.toFixed(6)}</span>  (${S.lossType.toUpperCase()})`,
+           `Target: <span class="val">${S.targets.map(t=>t.toFixed(3)).join(', ')}</span>`,
+           `Output: <span class="val">${S.activations[L].map(a=>a.toFixed(3)).join(', ')}</span>`]});
+
+  for (let l=L; l>=1; l--) {
+    await animateStep(S.layers.length-1-l+1, 'backward', A.stepDur);
+    if (!S.running && epoch>0) return;
+
+    const entLines=[];
+    for (let j=0; j<S.layers[l].size; j++) {
+      db[l][j]=delta[j];
+      for (let i=0; i<S.layers[l-1].size; i++) {
+        dW[l][j][i]=delta[j]*S.activations[l-1][i];
+      }
+      const oldB=S.biases[l][j];
+      S.biases[l][j]-=S.lr*db[l][j];
+      entLines.push(`∂L/∂b<sub>${j+1}</sub>=<span class="val-back">${delta[j].toFixed(4)}</span>  b: <span class="upd">${oldB.toFixed(4)}→${S.biases[l][j].toFixed(4)}</span>`);
+      for (let i=0; i<S.layers[l-1].size; i++) {
+        const oldW=S.weights[l][j][i];
+        S.weights[l][j][i]-=S.lr*dW[l][j][i];
+        entLines.push(`∂L/∂w<sub>${j+1}${i+1}</sub>=<span class="val-back">${dW[l][j][i].toFixed(4)}</span>  w: <span class="upd">${oldW.toFixed(4)}→${S.weights[l][j][i].toFixed(4)}</span>`);
+      }
+    }
+    backLines.push({phase:'backward', epoch, header:`Backward Layer ${l+1}→${l} — Updating Weights`, lines:entLines});
+
+    if (l>1) {
+      const prevDelta=new Array(S.layers[l-1].size).fill(0);
+      const prevActKey=S.layers[l-1].activation||'linear';
+      for (let i=0;i<S.layers[l-1].size;i++) {
+        for (let j=0;j<S.layers[l].size;j++) prevDelta[i]+=S.weights[l][j][i]*delta[j];
+        const dAct=ACT[prevActKey]?.deriv?ACT[prevActKey].deriv(S.zValues[l-1][i],S.layers[l-1].alpha||0.01):1;
+        prevDelta[i]*=dAct*S.dropMasks[l-1][i];
+      }
+      delta=prevDelta;
+    }
+  }
+  logEntries.push(...backLines);
+  renderLog(logEntries, epoch);
+}
+
+// ── Training Loop ─────────────────────────────────────────────────
+async function startTraining() {
+  if (S.running) return;
+  S.running=true;
+  S.lossHistory=[];
+  S.epoch=0;
+  A.phase='none';
+
+  document.getElementById('run-btn').style.display='none';
+  document.getElementById('stop-btn').style.display='flex';
+  setStatus('forward');
+
+  const maxEp = S.maxEpochs||100;
+  const logEntries=[];
+  document.getElementById('log-panel').innerHTML='';
+
+  for (let ep=0; ep<maxEp && S.running; ep++) {
+    S.epoch=ep;
+    updateEpochUI(ep, maxEp);
+
+    // Forward
+    A.phase='forward';
+    setStatus('forward');
+    await animatedForward(logEntries, ep);
+    if (!S.running) break;
+
+    // Loss
+    const loss=computeLoss();
+    S.lossHistory.push(loss);
+    document.getElementById('loss-display').textContent=loss.toFixed(5);
+    document.getElementById('stat-loss').textContent=loss.toFixed(5);
+    const outL=S.layers.length-1;
+    document.getElementById('stat-output').textContent=S.activations[outL].map(v=>v.toFixed(4)).join(', ');
+    drawLossGraph();
+
+    if (loss<0.0005) {
+      addLogEntry(logEntries, {phase:'done', epoch:ep, header:'Converged!', lines:[`Loss = <span class="val">${loss.toFixed(6)}</span> < 0.0005`]});
+      renderLog(logEntries, ep);
+      break;
+    }
+
+    // Backward
+    A.phase='backward';
+    setStatus('backward');
+    await animatedBackward(logEntries, ep);
+    if (!S.running) break;
+
+    await sleep(120);
+  }
+
+  S.running=false;
+  A.phase='none';
+  render(); // final static render
+  setStatus('done');
+  document.getElementById('run-btn').style.display='flex';
+  document.getElementById('stop-btn').style.display='none';
+}
+
+function stopTraining() {
+  S.running=false;
+  A.phase='none';
+  render();
+  setStatus('idle');
+  document.getElementById('run-btn').style.display='flex';
+  document.getElementById('stop-btn').style.display='none';
+}
+
+function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
+
+// ── Log Rendering ─────────────────────────────────────────────────
+function addLogEntry(arr, entry){ arr.push(entry); }
+
+function renderLog(entries, epoch) {
+  const panel=document.getElementById('log-panel');
+  // Clear and rebuild full log
+  panel.innerHTML='';
+  // Group entries by epoch
+  const grouped={};
+  entries.forEach(e=>{
+    const ep=e.epoch||0;
+    if(!grouped[ep]) grouped[ep]=[];
+    grouped[ep].push(e);
+  });
+  Object.keys(grouped).sort((a,b)=>+a-+b).forEach(ep=>{
+    const epochDiv=document.createElement('div');
+    epochDiv.className='log-epoch';
+    epochDiv.textContent=`── Epoch ${+ep+1} ──────────────────────`;
+    panel.appendChild(epochDiv);
+    grouped[ep].forEach(e=>{
+      const div=document.createElement('div');
+      div.className=`log-entry ${e.phase==='loss'?'loss':e.phase==='done'?'forward':e.phase}`;
+      const icon=e.phase==='forward'?'▶ ':e.phase==='backward'?'◀ ':e.phase==='loss'?'⚡ ':'✓ ';
+      const hc=e.phase==='backward'?'backward':e.phase==='loss'?'loss':'forward';
+      div.innerHTML=`<div class="log-header ${hc}">${icon}${e.header}</div>`
+        + e.lines.map(l=>`<div class="log-line">${l}</div>`).join('');
+      panel.appendChild(div);
+    });
+  });
+  panel.scrollTop=panel.scrollHeight;
+}
+
+// ── Status ────────────────────────────────────────────────────────
+function setStatus(s) {
+  const pill=document.getElementById('status-pill');
+  const labels={forward:'Forward Pass',backward:'Backward Pass',done:'Trained',idle:'Idle'};
+  pill.className='status-pill '+s;
+  pill.innerHTML=`<span class="status-dot${s!=='idle'&&s!=='done'?' pulse':''}"></span>${labels[s]||s}`;
+}
+
+// ── Epoch UI ──────────────────────────────────────────────────────
+function updateEpochUI(ep, max) {
+  document.getElementById('stat-epoch').textContent=`${ep+1} / ${max}`;
+  document.getElementById('epoch-fill').style.width=`${(ep/max)*100}%`;
+}
+
+// ── Loss Graph ────────────────────────────────────────────────────
+function drawLossGraph() {
+  if (!lossCanvas) return;
+  const c=C();
+  const dpr=window.devicePixelRatio||1;
+  const W=lossCanvas.width/dpr || lossCanvas.clientWidth || 200;
+  const H=lossCanvas.height/dpr || lossCanvas.clientHeight || 120;
+  lossCtx.clearRect(0,0,W,H);
+
+  if (S.lossHistory.length<2) return;
+
+  const pts=S.lossHistory;
+  const maxL=Math.max(...pts);
+  const minL=Math.min(...pts);
+  const rng =Math.max(maxL-minL,0.001);
+  const padX=10,padY=8;
+
+  // Grid lines
+  lossCtx.strokeStyle=c.grid; lossCtx.lineWidth=1;
+  for (let i=0;i<=4;i++) {
+    const y=padY+(H-padY*2)*(i/4);
+    lossCtx.beginPath(); lossCtx.moveTo(padX,y); lossCtx.lineTo(W-padX,y); lossCtx.stroke();
+  }
+
+  // Gradient fill under curve
+  const grd=lossCtx.createLinearGradient(0,padY,0,H-padY);
+  grd.addColorStop(0, c.accentG+'0.25)');
+  grd.addColorStop(1, c.accentG+'0)');
+
+  // Gradient fill (smooth)
+  lossCtx.beginPath();
+  const fillCoords=pts.map((v,i)=>({x:padX+(W-padX*2)*(i/(pts.length-1)),y:padY+(H-padY*2)*(1-(v-minL)/rng)}));
+  if(fillCoords.length>0){
+    lossCtx.moveTo(fillCoords[0].x,fillCoords[0].y);
+    for(let i=0;i<fillCoords.length-1;i++){
+      const p0=fillCoords[Math.max(0,i-1)],p1=fillCoords[i],p2=fillCoords[i+1],p3=fillCoords[Math.min(fillCoords.length-1,i+2)];
+      const cx1=p1.x+(p2.x-p0.x)/6,cy1=p1.y+(p2.y-p0.y)/6,cx2=p2.x-(p3.x-p1.x)/6,cy2=p2.y-(p3.y-p1.y)/6;
+      lossCtx.bezierCurveTo(cx1,cy1,cx2,cy2,p2.x,p2.y);
+    }
+    lossCtx.lineTo(fillCoords[fillCoords.length-1].x,H-padY);
+    lossCtx.lineTo(fillCoords[0].x,H-padY);
+  }
+  lossCtx.closePath();
+  lossCtx.fillStyle=grd; lossCtx.fill();
+
+  // Smooth curve via Catmull-Rom spline
+  const coords=pts.map((v,i)=>({
+    x:padX+(W-padX*2)*(i/(pts.length-1)),
+    y:padY+(H-padY*2)*(1-(v-minL)/rng)
+  }));
+  lossCtx.beginPath();
+  if (coords.length===2) { lossCtx.moveTo(coords[0].x,coords[0].y); lossCtx.lineTo(coords[1].x,coords[1].y); }
+  else {
+    lossCtx.moveTo(coords[0].x,coords[0].y);
+    for (let i=0;i<coords.length-1;i++){
+      const p0=coords[Math.max(0,i-1)], p1=coords[i], p2=coords[i+1], p3=coords[Math.min(coords.length-1,i+2)];
+      const cp1x=p1.x+(p2.x-p0.x)/6, cp1y=p1.y+(p2.y-p0.y)/6;
+      const cp2x=p2.x-(p3.x-p1.x)/6, cp2y=p2.y-(p3.y-p1.y)/6;
+      lossCtx.bezierCurveTo(cp1x,cp1y,cp2x,cp2y,p2.x,p2.y);
+    }
+  }
+  lossCtx.strokeStyle=c.accent; lossCtx.lineWidth=2.5;
+  lossCtx.shadowColor=c.accent; lossCtx.shadowBlur=6;
+  lossCtx.stroke();
+  lossCtx.shadowBlur=0;
+
+  // Last point dot
+  const lx=padX+(W-padX*2);
+  const lv=pts[pts.length-1];
+  const ly=padY+(H-padY*2)*(1-(lv-minL)/rng);
+  lossCtx.beginPath(); lossCtx.arc(lx,ly,4,0,Math.PI*2);
+  lossCtx.fillStyle=c.accent; lossCtx.fill();
+}
+
+// ── Network Info Panel ───────────────────────────────────────────
+function updateNetInfo() {
+  const ni=document.getElementById('ni-params');
+  if (!ni) return;
+  let params=0;
+  for (let l=1;l<S.layers.length;l++) params+=S.layers[l].size*(S.layers[l-1].size+1);
+  document.getElementById('ni-params').textContent=params.toLocaleString();
+  document.getElementById('ni-layers').textContent=S.layers.length;
+  const neurons=S.layers.reduce((a,l)=>a+l.size,0);
+  document.getElementById('ni-neurons').textContent=neurons;
+  document.getElementById('ni-depth').textContent=S.layers.length-2+' hidden';
+  // Activations
+  const acts=[...new Set(S.layers.filter(l=>l.type!=='input').map(l=>l.activation))];
+  const actsEl=document.getElementById('ni-acts');
+  if (actsEl) {
+    actsEl.innerHTML=acts.map(a=>{
+      const color=ACT[a]?.color||'#888';
+      return `<span class="netinfo-act-pill" style="color:${color};border-color:${color}33;background:${color}11">${ACT[a]?.label||a}</span>`;
+    }).join('');
+  }
+}
+
+// ── Reset ─────────────────────────────────────────────────────────
+function resetNetwork() {
+  S.running=false;
+  S.lossHistory=[];
+  S.epoch=0;
+  initWeights();
+  computeLayout();
+  render();
+  drawLossGraph();
+  document.getElementById('loss-display').textContent='—';
+  document.getElementById('stat-loss').textContent='—';
+  document.getElementById('stat-output').textContent='—';
+  document.getElementById('stat-epoch').textContent=`0 / ${S.maxEpochs}`;
+  document.getElementById('epoch-fill').style.width='0%';
+  document.getElementById('log-panel').innerHTML='<div style="color:var(--muted);font-size:0.8rem;margin-top:20px;text-align:center;line-height:1.7">Click <strong style="color:var(--text)">Run Training</strong> to see<br>step-by-step calculations</div>';
+  setStatus('idle');
+}
+
+// ── Architecture Builder UI ────────────────────────────────────────
+function renderLayerCards() {
+  const container=document.getElementById('layer-cards');
+  container.innerHTML='';
+
+  S.layers.forEach((layer,l)=>{
+    const card=document.createElement('div');
+    card.className=`layer-card ${layer.type}-card`;
+    let inner='';
+
+    inner+=`<div class="lc-header"><span class="lc-type ${layer.type}">${layer.type.toUpperCase()} ${layer.type==='hidden'?l:''}</span>`;
+    if (layer.type==='hidden') {
+      inner+=`<button class="lc-del" onclick="removeLayer(${l})" title="Remove layer"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></button>`;
+    }
+    inner+='</div>';
+
+    // Neurons
+    const maxN2 = layer.type==='input'||layer.type==='output'?6:8;
+    inner+=`<div class="lc-row"><span class="lc-key">Neurons</span><div class="lc-val"><div class="stepper"><button class="step-btn" onclick="changeLayerSize(${l},${layer.size}-1)">−</button><span class="step-val">${layer.size}</span><button class="step-btn" onclick="changeLayerSize(${l},${layer.size}+1)">+</button></div></div></div>`;
+
+    // Activation
+    if (layer.type!=='input') {
+      const opts=['sigmoid','relu','leaky_relu','tanh','linear',...(layer.type==='output'?['softmax']:[])];
+      inner+=`<div class="lc-row"><span class="lc-key">Activation</span><div class="lc-val"><select class="nn-select" onchange="changeActivation(${l},this.value)">`;
+      opts.forEach(o=>inner+=`<option value="${o}"${layer.activation===o?' selected':''}>${ACT[o]?.label||o}</option>`);
+      inner+=`</select></div></div>`;
+    }
+
+    // Alpha for leaky relu
+    if (layer.activation==='leaky_relu') {
+      inner+=`<div class="lc-row"><span class="lc-key">Alpha</span><div class="lc-val"><input type="number" class="nn-input" value="${layer.alpha||0.01}" min="0.001" max="0.5" step="0.001" onchange="layer.alpha=+this.value"></div></div>`;
+    }
+
+    // Dropout
+    if (layer.type==='hidden') {
+      inner+=`<div class="lc-row"><span class="lc-key">Dropout</span>
+        <input type="range" class="nn-slider" min="0" max="0.5" step="0.05" value="${layer.dropout||0}" oninput="S.layers[${l}].dropout=+this.value;this.nextElementSibling.textContent=Math.round(+this.value*100)+'%'">
+        <span class="slider-val">${Math.round((layer.dropout||0)*100)}%</span>
+      </div>`;
+    }
+
+    // Inputs for input layer
+    if (layer.type==='input') {
+      for (let i=0;i<layer.size;i++) {
+        inner+=`<div class="lc-row"><span class="lc-key">x<sub>${i+1}</sub></span><div class="lc-val"><input type="number" class="nn-input" value="${S.inputs[i]||0}" step="0.1" onchange="S.inputs[${i}]=+this.value;S.activations[0][${i}]=+this.value;render()"></div></div>`;
+      }
+    }
+
+    // Targets for output layer
+    if (layer.type==='output') {
+      for (let i=0;i<layer.size;i++) {
+        inner+=`<div class="lc-row"><span class="lc-key">y<sub>${i+1}</sub></span><div class="lc-val"><input type="number" class="nn-input" value="${S.targets[i]||0}" step="0.1" min="0" max="1" onchange="S.targets[${i}]=+this.value"></div></div>`;
+      }
+    }
+
+    card.innerHTML=inner;
+    container.appendChild(card);
+  });
+}
+
+function showLimitToast(msg) {
+  let t=document.getElementById('limit-toast');
+  if(!t){t=document.createElement('div');t.id='limit-toast';
+  t.style.cssText="position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--surface);border:1px solid var(--fail);color:var(--fail);padding:10px 20px;border-radius:999px;font-size:0.82rem;font-weight:700;z-index:9999;box-shadow:0 4px 20px rgba(0,0,0,0.4);pointer-events:none;opacity:0;transition:opacity .2s;font-family:'Instrument Sans',sans-serif";
+  document.body.appendChild(t);}
+  t.textContent=msg; t.style.opacity='1';
+  clearTimeout(t._to); t._to=setTimeout(()=>t.style.opacity='0',2500);
+}
+function addHiddenLayer() {
+  const hiddenCount=S.layers.filter(l=>l.type==='hidden').length;
+  if (hiddenCount>=5) { showLimitToast('Max 5 hidden layers allowed'); return; }
+  const insertAt=S.layers.length-1;
+  S.layers.splice(insertAt,0,{type:'hidden',size:3,activation:'relu',dropout:0});
+  initWeights(); computeLayout(); render(); renderLayerCards();
+}
+
+function removeLayer(l) {
+  if (S.layers[l].type!=='hidden') return;
+  S.layers.splice(l,1);
+  initWeights(); computeLayout(); render(); renderLayerCards();
+}
+
+function changeLayerSize(l, n) {
+  const maxN = S.layers[l].type==='input'||S.layers[l].type==='output' ? 6 : 8;
+  if (n<1) { showLimitToast('Minimum 1 neuron per layer'); return; }
+  if (n>maxN) { showLimitToast(`Max ${maxN} neurons per layer`); return; }
+  S.layers[l].size=n;
+  if (l===0) { S.inputs=S.inputs.slice(0,n); while(S.inputs.length<n) S.inputs.push(0.5); }
+  if (S.layers[l].type==='output') { S.targets=S.targets.slice(0,n); while(S.targets.length<n) S.targets.push(1.0); }
+  initWeights(); computeLayout(); render(); renderLayerCards();
+}
+
+function changeActivation(l,v) {
+  S.layers[l].activation=v; renderLayerCards(); render();
+}
+
+// ── Drag & Drop ───────────────────────────────────────────────────
+let dragNode=null, dragOffX=0, dragOffY=0;
+
+function canvasCoords(e) {
+  const r=canvas.getBoundingClientRect();
+  // Use CSS pixel coords (same space as logicalW/H)
+  return { x: (e.clientX-r.left), y: (e.clientY-r.top) };
+}
+
+function hitTestNode(mx,my) {
+  for (let l=0;l<nodePos.length;l++) for (let j=0;j<(nodePos[l]||[]).length;j++) {
+    const p=nodePos[l][j];
+    if (Math.hypot(mx-p.x,my-p.y)<26) return {l,j};
+  }
+  return null;
+}
+
+// Returns {l,j,i} for edge from layer l-1 node i to layer l node j
+function hitTestEdge(mx,my) {
+  for (let l=1;l<S.layers.length;l++) {
+    for (let j=0;j<S.layers[l].size;j++) {
+      for (let i=0;i<S.layers[l-1].size;i++) {
+        if (!nodePos[l]||!nodePos[l-1]) continue;
+        const p1=nodePos[l-1][i], p2=nodePos[l][j];
+        // Point-to-line-segment distance
+        const dx=p2.x-p1.x, dy=p2.y-p1.y;
+        const len2=dx*dx+dy*dy;
+        if (len2===0) continue;
+        const t=Math.max(0,Math.min(1,((mx-p1.x)*dx+(my-p1.y)*dy)/len2));
+        const nx=p1.x+t*dx-mx, ny=p1.y+t*dy-my;
+        if (Math.hypot(nx,ny)<7) return {l,j,i};
+      }
+    }
+  }
+  return null;
+}
+
+function openEdgePopup(edge,mx,my) {
+  const {l,j,i}=edge;
+  const popup=document.getElementById('edit-popup');
+  const fields=document.getElementById('popup-fields');
+  document.getElementById('popup-title').textContent=`Weight w${j+1}${i+1} (Layer ${l}→${l+1})`;
+  const w=S.weights[l]?.[j]?.[i]||0;
+  const wFmt=w.toFixed(3);
+  fields.innerHTML=`<div class="popup-row"><span class="popup-label">weight</span><div class="popup-stepper"><button class="popup-step" onclick="adjustPopupVal('pe-edge-w',-0.1)">−</button><input class="popup-input" id="pe-edge-w" type="number" step="0.01" value="${wFmt}"><button class="popup-step" onclick="adjustPopupVal('pe-edge-w',0.1)">+</button></div></div>`;
+  editCtx={type:'edge',l,j,i};
+  const rect=canvas.getBoundingClientRect();
+  const px=rect.left+mx;
+  const py=rect.top+my;
+  popup.style.left=Math.min(px+10,window.innerWidth-220)+'px';
+  popup.style.top=Math.max(10,py-40)+'px';
+  popup.style.display='block';
+}
+
+// canvas listeners registered in DOMContentLoaded
+
+// ── Edit Popup ────────────────────────────────────────────────────
+let editCtx=null;
+
+function openEditPopup(l,j,mx,my) {
+  const popup=document.getElementById('edit-popup');
+  const fields=document.getElementById('popup-fields');
+  const title=document.getElementById('popup-title');
+
+  const layer=S.layers[l];
+  fields.innerHTML='';
+  editCtx={l,j};
+
+  if (layer.type==='input') {
+    title.textContent=`Input x${j+1}`;
+    fields.innerHTML=`<div class="popup-row"><span class="popup-label">value</span><div class="popup-stepper"><button class="popup-step" onclick="adjustPopupVal('pe-val',-0.1)">−</button><input class="popup-input" id="pe-val" type="number" step="0.1" value="${S.inputs[j]||0}"><button class="popup-step" onclick="adjustPopupVal('pe-val',0.1)">+</button></div></div>`;
+    editCtx.type='input';
+  } else {
+    title.textContent=`Node ${j+1} — Layer ${l+1}`;
+    const bVal=(S.biases[l]?.[j]||0).toFixed(3);
+    fields.innerHTML=`<div class="popup-row"><span class="popup-label">bias</span><div class="popup-stepper"><button class="popup-step" onclick="adjustPopupVal('pe-bias',-0.1)">−</button><input class="popup-input" id="pe-bias" type="number" step="0.01" value="${bVal}"><button class="popup-step" onclick="adjustPopupVal('pe-bias',0.1)">+</button></div></div>`;
+    if (l>0 && S.weights[l]) {
+      for (let i=0;i<S.layers[l-1].size;i++) {
+        const wv=(S.weights[l][j][i]||0).toFixed(3);
+        fields.innerHTML+=`<div class="popup-row"><span class="popup-label">w${j+1}${i+1}</span><div class="popup-stepper"><button class="popup-step" onclick="adjustPopupVal('pe-w-${i}',-0.1)">−</button><input class="popup-input" id="pe-w-${i}" type="number" step="0.01" value="${wv}"><button class="popup-step" onclick="adjustPopupVal('pe-w-${i}',0.1)">+</button></div></div>`;
+      }
+    }
+    editCtx.type='node';
+  }
+
+  const rect=canvas.getBoundingClientRect();
+  const px=rect.left+mx;
+  const py=rect.top+my;
+  popup.style.left=Math.min(px+10, window.innerWidth-220)+'px';
+  popup.style.top=Math.max(10,py-60)+'px';
+  popup.style.display='block';
+}
+
+function adjustPopupVal(id, delta) {
+  const el=document.getElementById(id);
+  if (el) { el.value=(parseFloat(el.value||0)+delta).toFixed(3); }
+}
+
+function applyEdit() {
+  if (!editCtx) return;
+  const {l,j,type}=editCtx;
+  if (type==='input') {
+    S.inputs[j]=+(document.getElementById('pe-val')?.value||0);
+    S.activations[0][j]=S.inputs[j];
+  } else if (type==='edge') {
+    const wv=document.getElementById('pe-edge-w');
+    if (wv && S.weights[l]) S.weights[l][j][editCtx.i]=+wv.value;
+  } else {
+    const bv=document.getElementById('pe-bias');
+    if (bv && S.biases[l]) S.biases[l][j]=+bv.value;
+    if (S.weights[l]) {
+      for (let i=0;i<S.layers[l-1].size;i++) {
+        const wv=document.getElementById(`pe-w-${i}`);
+        if (wv) S.weights[l][j][i]=+wv.value;
+      }
+    }
+  }
+  document.getElementById('edit-popup').style.display='none';
+  render();
+}
+
+document.addEventListener('click', e=>{
+  const popup=document.getElementById('edit-popup');
+  if (popup && !popup.contains(e.target) && e.target!==canvas) popup.style.display='none';
+});
+
+// ── Formula Reference ─────────────────────────────────────────────
+function buildFormulaPanel() {
+  const panel=document.getElementById('formula-panel');
+  panel.innerHTML=`
+  <div class="formula-card">
+    <div class="formula-title">Forward Propagation</div>
+    <div class="formula-box">
+      z<sup>(l)</sup> = W<sup>(l)</sup> · a<sup>(l-1)</sup> + b<sup>(l)</sup><br>
+      <span class="dim">a<sup>(l)</sup> = f(z<sup>(l)</sup>)</span>
+    </div>
+  </div>
+  <div class="formula-card">
+    <div class="formula-title">Activation Functions</div>
+    <div class="formula-box">
+      <span style="color:#00ff88">σ(x)</span> = 1 / (1 + e<sup>−x</sup>)<br>
+      <span style="color:#ffd166">ReLU(x)</span> = max(0, x)<br>
+      <span style="color:#a78bfa">tanh(x)</span> = (e<sup>x</sup>−e<sup>−x</sup>)/(e<sup>x</sup>+e<sup>−x</sup>)<br>
+      <span style="color:#ff9a3c">LeakyReLU</span> = x if x≥0 else αx
+    </div>
+  </div>
+  <div class="formula-card">
+    <div class="formula-title">MSE Loss</div>
+    <div class="formula-box">
+      L = <span class="frac"><span class="frac-num">1</span><span class="frac-den">n</span></span> Σ (y − ŷ)<sup>2</sup><br>
+      <span class="dim">∂L/∂ŷ = 2(ŷ−y)/n</span>
+    </div>
+  </div>
+  <div class="formula-card">
+    <div class="formula-title">Binary Cross-Entropy</div>
+    <div class="formula-box">
+      L = −[y·log(p) + (1−y)·log(1−p)]<br>
+      <span class="dim">∂L/∂p = −y/p + (1−y)/(1−p)</span>
+    </div>
+  </div>
+  <div class="formula-card">
+    <div class="formula-title">Backpropagation</div>
+    <div class="formula-box">
+      δ<sup>(L)</sup> = ∂L/∂z = ∂L/∂a · f′(z)<br>
+      ∂L/∂W<sup>(l)</sup> = δ<sup>(l)</sup> · (a<sup>(l-1)</sup>)<sup>T</sup><br>
+      δ<sup>(l-1)</sup> = (W<sup>(l)</sup>)<sup>T</sup> · δ<sup>(l)</sup> · f′(z<sup>(l-1)</sup>)
+    </div>
+  </div>
+  <div class="formula-card">
+    <div class="formula-title">Weight Update (GD)</div>
+    <div class="formula-box">
+      W ← W − η · ∂L/∂W<br>
+      b ← b − η · ∂L/∂b<br>
+      <span class="dim">η = learning rate</span>
+    </div>
+  </div>
+  <div class="formula-card">
+    <div class="formula-title">Dropout</div>
+    <div class="formula-box">
+      mask ~ Bernoulli(1−p)<br>
+      ã = a · mask / (1−p)<br>
+      <span class="dim">p = dropout probability</span>
+    </div>
+  </div>
+  `;
+}
+
+// ── Tab switching ─────────────────────────────────────────────────
+function switchTab(t) {
+  document.getElementById('tab-log').classList.toggle('active',t==='log');
+  document.getElementById('tab-formula').classList.toggle('active',t==='formula');
+  document.getElementById('log-panel').style.display=t==='log'?'block':'none';
+  document.getElementById('formula-panel').style.display=t==='formula'?'block':'none';
+}
+
+// ── Theme ─────────────────────────────────────────────────────────
+window.currentUser = null;
+
+function pickTheme(t) {
+  document.documentElement.dataset.theme=t;
+  localStorage.setItem('overfit-theme',t);
+  document.querySelectorAll('.tp-option').forEach(el=>el.classList.toggle('active',el.dataset.t===t));
+  document.getElementById('tp').classList.remove('open');
+  render(); drawLossGraph();
+}
+
+function toggleThemeMenu() {
+  document.getElementById('tp').classList.toggle('open');
+}
+
+function toggleDD() {
+  document.getElementById('u-dd').classList.toggle('open');
+}
+
+function doLogout() {
+  fetch('/api/auth/logout',{method:'POST'}).finally(()=>location.reload());
+}
+
+function setAvatar(el, avatarUrl) {
+  if (!el) return; el.innerHTML='';
+  if (avatarUrl) {
+    const img=document.createElement('img'); img.src=avatarUrl; img.alt='avatar';
+    img.onerror=()=>{ el.innerHTML=''; el.textContent=(window.currentUser?.username||'?').slice(0,2).toUpperCase(); };
+    el.appendChild(img);
+  } else { el.textContent=(window.currentUser?.username||'?').slice(0,2).toUpperCase(); }
+}
+
+async function loadUser() {
+  try {
+    const r=await fetch('/api/auth/me');
+    if (!r.ok) return;
+    window.currentUser=await r.json();
+    document.getElementById('nav-signin').style.display='none';
+    const pill=document.getElementById('nav-user-pill');
+    if (pill) { pill.style.display='block'; }
+    setAvatar(document.getElementById('nav-avatar'), window.currentUser.avatar||'');
+    const un=document.getElementById('nav-username');
+    if (un) un.textContent=window.currentUser.username;
+  } catch {}
+}
+
+// Close dropdowns on outside click
+document.addEventListener('click', e => {
+  const tp=document.getElementById('tp');
+  const hbg=document.getElementById('hbg');
+  if (tp && !tp.contains(e.target) && !hbg?.contains(e.target)) tp.classList.remove('open');
+  const dd=document.getElementById('u-dd');
+  const pill=document.querySelector('.user-pill');
+  if (dd && !dd.contains(e.target) && !pill?.contains(e.target)) dd.classList.remove('open');
+});
+
+// ── Canvas resize ─────────────────────────────────────────────────
+function resizeCanvases() {
+  if (!canvas||!lossCanvas) return;
+  const dpr=window.devicePixelRatio||1;
+  const ca=document.querySelector('.canvas-area');
+  if (!ca) return;
+  logicalW=ca.clientWidth||800; logicalH=ca.clientHeight||500;
+  canvas.width=logicalW*dpr; canvas.height=logicalH*dpr;
+  canvas.style.width=logicalW+'px'; canvas.style.height=logicalH+'px';
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  // Size loss canvas to its container after layout
+  requestAnimationFrame(()=>{
+    const lc2=document.querySelector('.loss-section');
+    if (lc2 && lossCanvas) {
+      const lw=lc2.clientWidth||200, lh=Math.max(60,lc2.clientHeight-38);
+      lossCanvas.width=lw*dpr; lossCanvas.height=lh*dpr;
+      lossCtx.setTransform(dpr,0,0,dpr,0,0);
+      drawLossGraph();
+    }
+  });
+  computeLayout();
+  render();
+  drawLossGraph();
+}
+
+// ── Init ──────────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', ()=>{
+  canvas=document.getElementById('net-canvas');
+  ctx=canvas.getContext('2d');
+  lossCanvas=document.getElementById('loss-canvas');
+  lossCtx=lossCanvas.getContext('2d');
+
+  // Theme
+  const saved=localStorage.getItem('overfit-theme')||'black';
+  pickTheme(saved);
+
+  loadUser();
+  renderLayerCards();
+  buildFormulaPanel();
+  initWeights();
+  resizeCanvases();
+
+  // Canvas mouse events — registered here so canvas is defined
+  let mouseDownX=0, mouseDownY=0, didDrag=false;
+  canvas.addEventListener('mousedown', e=>{
+    const {x,y}=canvasCoords(e);
+    mouseDownX=x; mouseDownY=y; didDrag=false;
+    const hit=hitTestNode(x,y);
+    if (hit) { dragNode=hit; dragOffX=x-nodePos[hit.l][hit.j].x; dragOffY=y-nodePos[hit.l][hit.j].y; canvas.style.cursor='grabbing'; }
+  });
+  canvas.addEventListener('mousemove', e=>{
+    const {x,y}=canvasCoords(e);
+    if (dragNode) {
+      if (Math.hypot(x-mouseDownX,y-mouseDownY)>5) didDrag=true;
+      nodePos[dragNode.l][dragNode.j].x=x-dragOffX;
+      nodePos[dragNode.l][dragNode.j].y=y-dragOffY;
+      render(A.activeLayer,-1,A.phase);
+    } else {
+      const onNode=hitTestNode(x,y);
+      const onEdge=!onNode && hitTestEdge(x,y);
+      S._hoveredEdge=onEdge||null;
+      canvas.style.cursor=(onNode||onEdge)?'pointer':'default';
+      if (!S.running) render();
+    }
+  });
+  canvas.addEventListener('mouseup', e=>{
+    const {x,y}=canvasCoords(e);
+    if (dragNode && !didDrag && !S.running) {
+      openEditPopup(dragNode.l, dragNode.j, x, y);
+    } else if (!dragNode && !didDrag && !S.running) {
+      // Check edge click
+      const edgeHit=hitTestEdge(x,y);
+      if (edgeHit) openEdgePopup(edgeHit,x,y);
+    }
+    dragNode=null; didDrag=false; canvas.style.cursor='default';
+  });
+
+  const ro=new ResizeObserver(resizeCanvases);
+  ro.observe(document.querySelector('.canvas-area'));
+  ro.observe(document.querySelector('.loss-section'));
+});
+
+</script>
+</body>
+</html>

@@ -265,7 +265,7 @@
     }
     .podium-card.second { border-color: rgba(192,192,192,0.14); }
     .podium-card.third  { border-color: rgba(205,127,50,0.14); }
-    .podium-medal { font-size: 1.6rem; margin-bottom: 10px; }
+    .podium-medal { font-size: 1.3rem; margin-bottom: 10px; color: #ffffff; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
     .podium-avatar {
       width: 52px; height: 52px; border-radius: 50%;
       display: flex; align-items: center; justify-content: center;
@@ -377,14 +377,14 @@
 <div class="page">
   <div class="page-header">
     <div class="page-eyebrow">Rankings</div>
-    <h1 class="page-title">🏆 Leaderboard</h1>
+    <h1 class="page-title">Leaderboard</h1>
     <p class="page-sub">Top ML problem solvers on OVERFIT</p>
   </div>
 
   <div class="congrats-banner" id="congrats" style="display:none">
-    <div class="congrats-trophy">🏆</div>
+    
     <div class="congrats-text">
-      <div class="congrats-title">🎉 Congratulations!</div>
+      <div class="congrats-title">Congratulations!</div>
       <div class="congrats-name" id="congrats-name"></div>
     </div>
     <div class="congrats-pts" id="congrats-pts"></div>
@@ -468,11 +468,11 @@ async function loadLeaderboard() {
       return;
     }
     const medalClass = ['first','second','third'];
-    const medals     = ['🥇','🥈','🥉'];
+    const medals     = ['#1','#2','#3'];
     const podiumOrder = [1, 0, 2];
     const champ = data[0];
     document.getElementById('congrats').style.display = 'flex';
-    document.getElementById('congrats-name').innerHTML = `<strong>${champ.username}</strong> is leading with ${champ.solved} problem${champ.solved !== 1 ? 's' : ''} solved — keep it up! 🔥`;
+    document.getElementById('congrats-name').innerHTML = `<strong>${champ.username}</strong> is leading with ${champ.solved} problem${champ.solved !== 1 ? 's' : ''} solved — keep it up!`;
     document.getElementById('congrats-pts').innerHTML = `${champ.points}<span>points</span>`;
     const top3 = data.slice(0, 3);
     document.getElementById('podium').innerHTML = podiumOrder.map(idx => {
@@ -481,7 +481,7 @@ async function loadLeaderboard() {
       const ini = u.username.slice(0,2).toUpperCase();
       const cls = medalClass[idx];
       return `<div class="podium-card ${cls}">
-        ${idx === 0 ? '<div class="crown">👑</div>' : ''}
+        
         <div class="podium-medal">${medals[idx]}</div>
         <div class="podium-avatar">${ini}</div>
         <div class="podium-name">${u.username}</div>
