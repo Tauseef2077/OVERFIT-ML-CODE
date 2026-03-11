@@ -832,8 +832,6 @@ In a neural network, the sigmoid is used as an output activation for **binary cl
 
 def sigmoid(x):
     """
-    Implement the sigmoid activation function.
-
     Args:
         x: scalar, list, or numpy array
 
@@ -903,8 +901,6 @@ ReLU solved the **vanishing gradient problem** that made sigmoid networks slow t
 
 def relu(x):
     """
-    Implement the ReLU activation function.
-
     Args:
         x: scalar, list, or numpy array
 
@@ -974,8 +970,6 @@ Softmax is the standard output activation for **multi-class classification**. In
 
 def softmax(z):
     """
-    Implement the Softmax activation function.
-
     Args:
         z: list or numpy array of real numbers
 
@@ -1043,8 +1037,6 @@ Tanh was the dominant activation function before ReLU. It is still widely used i
 
 def tanh(x):
     """
-    Implement the Tanh activation function.
-
     Args:
         x: scalar, list, or numpy array
 
@@ -1110,8 +1102,6 @@ Leaky ReLU is a direct upgrade to standard ReLU in architectures where dying neu
 
 def leaky_relu(x, alpha):
     """
-    Implement the Leaky ReLU activation function.
-
     Args:
         x: scalar, list, or numpy array
         alpha: small positive float (slope for negative values, e.g. 0.01)
