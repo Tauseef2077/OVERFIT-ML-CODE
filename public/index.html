@@ -683,7 +683,7 @@ function exploreTopics(e) {
   e.preventDefault();
   const el = document.getElementById('features');
   if (!el) return;
-  const y = el.getBoundingClientRect().top + window.scrollY + 80;
+  const y = el.getBoundingClientRect().top + window.scrollY + 85;
   window.scrollTo({ top: y, behavior: 'smooth' });
 }
 
