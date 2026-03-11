@@ -393,10 +393,10 @@ app.post('/api/problems/:slug/submit', auth, async (req, res) => {
 
     // Award points if accepted and not already solved
     if (status === 'Accepted') {
-      const user = await User.findById(req.user.id);
-      const alreadySolved = user.solvedProblems.some(p => p.toString() === problem._id.toString());
+      const pts = { Easy: 10, Medium: 30, Hard: 50 }[problem.difficulty] || 10;
+      const fresh = await User.findById(req.user.id).select('solvedProblems');
+      const alreadySolved = fresh.solvedProblems.some(p => p.toString() === problem._id.toString());
       if (!alreadySolved) {
-        const pts = { Easy: 10, Medium: 30, Hard: 50 }[problem.difficulty] || 10;
         await User.findByIdAndUpdate(req.user.id, {
           $addToSet: { solvedProblems: problem._id },
           $inc: { points: pts }
@@ -1143,7 +1143,6 @@ def leaky_relu(x, alpha):
   );
 
   // ── Problem 6: Linear Regression ─────────────────────────────────────────
-  await Problem.deleteOne({ slug: 'implement-linear-regression' });
   await Problem.findOneAndUpdate(
     { slug: 'implement-linear-regression' },
     { $set: {

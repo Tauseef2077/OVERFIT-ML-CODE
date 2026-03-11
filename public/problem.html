@@ -2938,7 +2938,7 @@ function setupLinearRegressionViz(card) {
 
 async function doLogout() {
   await fetch('/api/auth/logout', { method: 'POST' });
-  location.href = '/';
+  location.reload();
 }
 
 init();

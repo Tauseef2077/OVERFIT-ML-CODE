@@ -553,7 +553,7 @@
         Start Solving
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>
       </a>
-      <a href="#features" class="btn-hero-outline" onclick="event.preventDefault();(function(){var el=document.getElementById('features');var y=el.getBoundingClientRect().top+window.pageYOffset+160;window.scrollTo({top:y,behavior:'smooth'});})();">Explore Topics</a>
+      <a href="#features" class="btn-hero-outline" onclick="event.preventDefault();(function(){var el=document.getElementById('features');var y=el.getBoundingClientRect().top+window.pageYOffset+80;window.scrollTo({top:y,behavior:'smooth'});})();">Explore Topics</a>
     </div>
     <div class="hero-chips a4">
       <div class="chip"><a href="#" onclick="goSolve();return false;">
@@ -689,9 +689,8 @@ function closeMenu() {
 document.addEventListener('click', e => { if (!e.target.closest('.hbg-wrap')) closeMenu(); });
 
 /* AUTH */
-async function goSolve() {
-  try { const r = await fetch('/api/auth/me'); if (r.ok) location.href = '/problems'; else location.href = '/login'; }
-  catch { location.href = '/login'; }
+function goSolve() {
+  location.href = '/problems';
 }
 function toggleUserDD() {
   const dd = document.getElementById('nav-user-dd');
