@@ -113,11 +113,17 @@ const feedbackSchema = new mongoose.Schema({
   createdAt: { type: Date, default: Date.now }
 });
 
+const configSchema = new mongoose.Schema({
+  key:   { type: String, required: true, unique: true },
+  value: { type: mongoose.Schema.Types.Mixed, default: null }
+});
+
 const User       = mongoose.model('User',       userSchema);
 const Problem    = mongoose.model('Problem',    problemSchema);
 const Submission = mongoose.model('Submission', submissionSchema);
 const Comment    = mongoose.model('Comment',    commentSchema);
 const Feedback   = mongoose.model('Feedback',   feedbackSchema);
+const Config     = mongoose.model('Config',     configSchema);
 
 // ── Python Code Runner ───────────────────────────────────────────────────────
 // Runs user code via Piston API (no Python runtime needed on server)
@@ -771,6 +777,15 @@ app.get('/api/leaderboard', async (req, res) => {
 // ── Seed Problems ─────────────────────────────────────────────────────────────
 
 async function seedProblems() {
+  // ── One-time migration: reset all users for a fresh start ─────────────────
+  const RESET_KEY = 'user-reset-v1';
+  const migDone = await Config.findOne({ key: RESET_KEY }).catch(() => null);
+  if (!migDone) {
+    await User.updateMany({}, { $set: { points: 0, solvedProblems: [], savedCodes: {} } });
+    await Config.create({ key: RESET_KEY });
+    console.log('✅ Migration user-reset-v1: all users reset to fresh start');
+  }
+
   // Always upsert — this ensures existing DB records get new fields like functionName
   await Problem.findOneAndUpdate(
     { slug: 'implement-sigmoid' },
@@ -922,7 +937,7 @@ def relu(x):
       number: 3,
       title: 'Implement Softmax Function',
       slug: 'implement-softmax',
-      difficulty: 'Medium',
+      difficulty: 'Easy',
       topics: ['Activation Functions', 'Neural Networks'],
       functionName: 'softmax',
       description: `## Implement Softmax Function

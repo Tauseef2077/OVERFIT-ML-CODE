@@ -567,7 +567,7 @@
         Start Solving
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>
       </a>
-      <a href="#features" class="btn-hero-outline">Explore Topics</a>
+      <a href="#features" onclick="exploreTopics(event)" class="btn-hero-outline">Explore Topics</a>
     </div>
     <div class="hero-chips a4">
       <div class="chip"><a href="#" onclick="goSolve();return false;">
@@ -678,6 +678,15 @@
 </div><!-- end below-hero-wrapper -->
 
 <script>
+/* EXPLORE TOPICS — scroll to features with extra offset so cards are in view */
+function exploreTopics(e) {
+  e.preventDefault();
+  const el = document.getElementById('features');
+  if (!el) return;
+  const y = el.getBoundingClientRect().top + window.scrollY + 80;
+  window.scrollTo({ top: y, behavior: 'smooth' });
+}
+
 /* THEME — also update html background immediately */
 let THEME = localStorage.getItem('overfit-theme') || 'black';
 applyTheme(THEME);

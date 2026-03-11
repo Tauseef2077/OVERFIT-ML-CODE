@@ -577,6 +577,31 @@
   .signin-prompt a { display:inline-block; background:var(--accent); color:var(--accent-text); padding:9px 22px; border-radius:8px; text-decoration:none; font-weight:700; font-size:0.85rem; transition:all 0.2s; }
   .signin-prompt a:hover { filter:brightness(1.1); box-shadow:0 4px 18px var(--accent-glow); }
 
+  /* ── Sign-in pill for nav (shown when logged out) ── */
+  .nav-signin-pill {
+    --mx: 50%; --my: 50%;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.10);
+    color: var(--text2); padding: 6px 14px; border-radius: 999px;
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.82rem; font-weight: 600;
+    cursor: pointer; transition: border-color 0.3s, color 0.3s;
+    text-decoration: none; display: inline-flex; align-items: center;
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    position: relative; overflow: hidden;
+  }
+  .nav-signin-pill::before {
+    content: ''; position: absolute; inset: 0; border-radius: 999px;
+    background: radial-gradient(circle at var(--mx) var(--my),
+      rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.06) 40%, transparent 70%);
+    opacity: 0; transition: opacity 0.3s; pointer-events: none;
+  }
+  .nav-signin-pill:hover { border-color: rgba(255,255,255,0.28); color: var(--text); }
+  .nav-signin-pill:hover::before { opacity: 1; }
+  [data-theme="white"] .nav-signin-pill {
+    background: rgba(0,0,0,0.05); border-color: rgba(0,0,0,0.14); color: var(--text2);
+  }
+
   /* ── AI CHAT ── */
   #pane-ai { display: none; flex-direction: column; overflow: hidden; padding: 0; }
 
@@ -1039,6 +1064,7 @@
       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
       Solved
     </div>
+    <a href="/login" class="nav-signin-pill" id="nav-signin-btn">Sign in</a>
     <div class="hbg-wrap">
       <div class="hamburger" id="hbg" onclick="toggleMenu()">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1249,6 +1275,15 @@ document.querySelector('.hamburger').addEventListener('mousemove', e => {
   e.currentTarget.style.setProperty('--mx', ((e.clientX-r.left)/r.width*100).toFixed(1)+'%');
   e.currentTarget.style.setProperty('--my', ((e.clientY-r.top)/r.height*100).toFixed(1)+'%');
 });
+// Mouse tracking for sign-in pill glow
+(function() {
+  const pill = document.getElementById('nav-signin-btn');
+  if (pill) pill.addEventListener('mousemove', e => {
+    const r = pill.getBoundingClientRect();
+    pill.style.setProperty('--mx', ((e.clientX-r.left)/r.width*100).toFixed(1)+'%');
+    pill.style.setProperty('--my', ((e.clientY-r.top)/r.height*100).toFixed(1)+'%');
+  });
+})();
 
 const SLUG = location.pathname.split('/problems/')[1];
 let problem = null, editor = null, currentUser = null, starterCode = '';
@@ -1408,7 +1443,9 @@ async function loadUser() {
     if (!r.ok) return;
     currentUser = await r.json();
     const solved = currentUser.solvedProblems?.some(p => p.slug === SLUG);
-    // Show profile pill
+    // Hide sign-in button, show profile pill
+    const signinBtn = document.getElementById('nav-signin-btn');
+    if (signinBtn) signinBtn.style.display = 'none';
     const wrap = document.getElementById('nav-user-wrap');
     if (wrap) {
       wrap.style.display = 'flex';
@@ -1438,6 +1475,11 @@ async function loadUser() {
       if (cr.ok) { const { code } = await cr.json(); if (code && editor) editor.setValue(code, -1); }
     } catch {}
   } catch {}
+}
+
+async function doLogout() {
+  await fetch('/api/auth/logout', { method: 'POST' });
+  location.reload(); // stays on the problem page, shows sign-in button
 }
 
 function setupEditor(code) {
