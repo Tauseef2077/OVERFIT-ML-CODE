@@ -124,7 +124,7 @@ const Feedback   = mongoose.model('Feedback',   feedbackSchema);
 // Piston is free, no key required, supports numpy
 
 function buildHarness(userCode, functionName, testCases) {
-  const fn        = functionName || 'unknown_function';
+  const fn       = functionName || 'unknown_function';
   const testsJson = JSON.stringify(
     testCases.map(tc => ({ input: tc.input, expected: tc.expected }))
   );
@@ -393,10 +393,10 @@ app.post('/api/problems/:slug/submit', auth, async (req, res) => {
 
     // Award points if accepted and not already solved
     if (status === 'Accepted') {
-      const pts = { Easy: 10, Medium: 30, Hard: 50 }[problem.difficulty] || 10;
-      const fresh = await User.findById(req.user.id).select('solvedProblems');
-      const alreadySolved = fresh.solvedProblems.some(p => p.toString() === problem._id.toString());
+      const user = await User.findById(req.user.id);
+      const alreadySolved = user.solvedProblems.some(p => p.toString() === problem._id.toString());
       if (!alreadySolved) {
+        const pts = { Easy: 10, Medium: 30, Hard: 50 }[problem.difficulty] || 10;
         await User.findByIdAndUpdate(req.user.id, {
           $addToSet: { solvedProblems: problem._id },
           $inc: { points: pts }
@@ -724,15 +724,6 @@ app.get('/api/profile/:username', optionalAuth, async (req, res) => {
     const totalSubs = await Submission.countDocuments({ user: user._id });
     const acceptedSubs = await Submission.countDocuments({ user: user._id, status: 'Accepted' });
 
-    // Build dynamic month labels for last 365 days
-    const monthLabels = [];
-    const labelSet = new Set();
-    for (let i = 364; i >= 0; i--) {
-      const d2 = new Date(); d2.setDate(d2.getDate() - i);
-      const mk = d2.getFullYear() + '-' + String(d2.getMonth() + 1).padStart(2, '0');
-      if (!labelSet.has(mk)) { labelSet.add(mk); monthLabels.push({ key: mk, month: d2.getMonth(), year: d2.getFullYear() }); }
-    }
-
     res.json({
       username: user.username,
       avatar: user.avatar,
@@ -747,7 +738,6 @@ app.get('/api/profile/:username', optionalAuth, async (req, res) => {
       easy, medium, hard,
       totalEasy, totalMedium, totalHard,
       heatmap,
-      monthLabels,
       recent: recent.map(s => ({ title: s.problem?.title, slug: s.problem?.slug, difficulty: s.problem?.difficulty, number: s.problem?.number, date: s.createdAt })),
       totalSubs,
       acceptedSubs,
@@ -932,7 +922,7 @@ def relu(x):
       number: 3,
       title: 'Implement Softmax Function',
       slug: 'implement-softmax',
-      difficulty: 'Easy',
+      difficulty: 'Medium',
       topics: ['Activation Functions', 'Neural Networks'],
       functionName: 'softmax',
       description: `## Implement Softmax Function
@@ -992,18 +982,6 @@ def softmax(z):
     }},
     { upsert: true, new: true }
   );
-
-  // ── Migrate: softmax was Medium(30pts), now Easy(10pts) — refund 20pts ──────
-  try {
-    const softmaxProb = await Problem.findOne({ slug: 'implement-softmax' });
-    if (softmaxProb) {
-      const solvers = await User.find({ solvedProblems: softmaxProb._id });
-      for (const u of solvers) {
-        await User.findByIdAndUpdate(u._id, { $inc: { points: -20 } });
-      }
-      if (solvers.length > 0) console.log('Softmax migration: adjusted ' + solvers.length + ' user(s) -20pts');
-    }
-  } catch (e) { console.log('Migration skip:', e.message); }
 
   // ── Problem 4: Tanh ───────────────────────────────────────────────────────
   await Problem.findOneAndUpdate(
@@ -1143,6 +1121,8 @@ def leaky_relu(x, alpha):
   );
 
   // ── Problem 6: Linear Regression ─────────────────────────────────────────
+  // deleteOne first so stale testCases arrays are fully replaced on every restart
+  await Problem.deleteOne({ slug: 'implement-linear-regression' });
   await Problem.findOneAndUpdate(
     { slug: 'implement-linear-regression' },
     { $set: {
@@ -1351,7 +1331,6 @@ def gradient_descent(X, y, learning_rate=0.001, epochs=20000):
   );
 
 }
-
 
 // ── Page Routes ───────────────────────────────────────────────────────────────
 
