@@ -10,7 +10,7 @@
   <style>
   [data-theme="black"] {
     --bg:           #000000;
-    --bg2:          #040607;
+    --bg2:          #000000;
     --surface:      #0a0f14;
     --surface2:     #0f161c;
     --border:       rgba(255,255,255,0.07);
@@ -26,11 +26,11 @@
     --nav-bg:       rgba(0,0,0,0.92);
     --dot-base:     rgba(255,255,255,0.18);
     --dot-active:   rgba(255,255,255,0.85);
-    --card-bg:      rgba(8,8,8,0.72);
+    --card-bg:      rgba(0,0,0,0.72);
     --card-border:  rgba(255,255,255,0.06);
     --card-shadow:  0 4px 40px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.04), inset 0 0 0 1px rgba(255,255,255,0.03);
     --card-hover-border: rgba(255,255,255,0.18);
-    --code-bg:      rgba(3,3,3,0.55);
+    --code-bg:      rgba(0,0,0,0.55);
     --code-border:  rgba(255,255,255,0.07);
     --html-bg:      #000000;
   }
@@ -480,8 +480,7 @@
   .a3 { animation: fadeUp 0.85s 0.30s cubic-bezier(0.16,1,0.3,1) both; }
   .a4 { animation: fadeUp 0.85s 0.42s cubic-bezier(0.16,1,0.3,1) both; }
 
-  .grain { position: fixed; inset: 0; z-index: 400; pointer-events: none; opacity: 0.018; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.78' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
-  [data-theme="white"] .grain { opacity: 0.01; }
+  .grain { display: none; }
 
   @media (max-width: 920px) {
     nav { padding: 0 18px; grid-template-columns: 1fr auto; }
