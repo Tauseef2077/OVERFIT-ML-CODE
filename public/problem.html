@@ -840,7 +840,7 @@
 .dataset-table tbody tr:last-child td { border-bottom:none; }
 .dataset-table tbody tr:hover td { background:var(--surface2); color:var(--text); }
 .math-meta-row { margin:-2px 0 12px; padding:0 2px; }
-.math-meta-item { font-size:0.78rem; color:var(--muted2); line-height:1.6; }
+.math-meta-item { font-size:0.85rem; color:var(--muted2); line-height:1.6; }
 .math-meta-item b { color:var(--text2); }
 .math-sigma { font-size:1.05em; vertical-align:middle; }
 
@@ -1392,7 +1392,27 @@ async function loadProblem() {
     });
 
     // ── 1. Intro + Mathematical Definition ──
-    html += beforeTaskNodes.join('');
+    // For logistic regression, inject viz after the first paragraph (intro text + divider)
+    const isLogistic = (problem.slug || '').includes('logistic');
+    if (isLogistic) {
+      // Find the first <hr> or first heading — inject viz right before it
+      let injected = false;
+      for (let i = 0; i < beforeTaskNodes.length; i++) {
+        const tmp = document.createElement('div'); tmp.innerHTML = beforeTaskNodes[i];
+        const el = tmp.firstElementChild;
+        if (!injected && el && (el.tagName === 'HR' || el.matches('h2,h3'))) {
+          html += '<div id="viz-placeholder"></div>';
+          injected = true;
+        }
+        html += beforeTaskNodes[i];
+      }
+      if (!injected) {
+        html += beforeTaskNodes.join('');
+        html += '<div id="viz-placeholder"></div>';
+      }
+    } else {
+      html += beforeTaskNodes.join('');
+    }
 
     // ── 2. Interactive Graph ──
     html += '<div id="viz-placeholder"></div>';
@@ -1415,7 +1435,7 @@ async function loadProblem() {
 
     // ── 4. Note after examples ──
     if (problem.visibleTests?.length) {
-      html += `<div class="math-meta-row" style="margin:12px 0 18px;padding:10px 14px;border-left:3px solid var(--accent);background:var(--surface2);border-radius:0 8px 8px 0"><span class="math-meta-item"><b>Note:</b> Due to the iterative nature of gradient descent, your prediction may differ slightly from the expected value. Small numerical differences are acceptable as long as the result is close to the correct answer.</span></div>`;
+      html += `<div class="math-meta-row" style="margin:12px 0 18px;padding:10px 14px;border-left:3px solid var(--accent);background:var(--surface2);border-radius:0 8px 8px 0"><span class="math-meta-item"><b>Note:</b> Due to numerical precision, predicted probabilities may vary slightly, but the final class prediction should remain correct.</span></div>`;
     }
 
     // ── 5. Your Task ──
@@ -2175,6 +2195,29 @@ var VIZ_CONFIGS = {
       { label: 'gradient', id: 'vs2', fn: function(x){ return (2*x).toFixed(5); },   cls: 'warn' },
       { label: 'minimum',  id: 'vs3', fn: function(){ return 'error = 0'; },          cls: '' }
     ]
+  },
+  logistic_regression: {
+    title: 'Logistic Regression — Sigmoid Classifier', formula: 'h(x) = σ(z) = 1 / (1 + e⁻ᶻ)',
+    xMin: -6, xMax: 6, yMin: -0.08, yMax: 1.08,
+    xLabel: 'z = wᵀx', yLabel: 'probability', defaultX: 0,
+    yTicks: [0, 0.25, 0.5, 0.75, 1.0],
+    sliderLabel: 'z',
+    curves: [
+      { fn: function(x){ return 1/(1+Math.exp(-x)); },     label: 'P(class=1)', colorKey: 'accent', fill: true },
+      { fn: function(x){ return 1 - 1/(1+Math.exp(-x)); }, label: 'P(class=0)', colorKey: 'fail',   fill: false, dashed: true }
+    ],
+    zones: [],
+    hzones: [
+      { yMin: -0.08, yMax: 0.5,  label: 'class 0', color: 'fail' },
+      { yMin: 0.5,   yMax: 1.08, label: 'class 1', color: 'accent' }
+    ],
+    stats: [
+      { label: 'z (input)',       id: 'vs0', fn: function(x){ return x.toFixed(3); }, cls: '' },
+      { label: 'P(class=1)',      id: 'vs1', fn: function(x){ return (1/(1+Math.exp(-x))).toFixed(4); }, cls: 'accent' },
+      { label: 'P(class=0)',      id: 'vs2', fn: function(x){ return (1 - 1/(1+Math.exp(-x))).toFixed(4); }, cls: 'fail' },
+      { label: 'predicted class', id: 'vs3', fn: function(x){ return (1/(1+Math.exp(-x))) >= 0.5 ? '1' : '0'; }, cls: function(x){ return (1/(1+Math.exp(-x))) >= 0.5 ? 'accent' : 'fail'; } },
+      { label: 'threshold',       id: 'vs4', fn: function(){ return '0.5'; }, cls: 'warn' }
+    ]
   }
 };
 
@@ -2214,6 +2257,7 @@ function initViz(prob) {
   else if (has('cross') || has('entropy'))             type = 'cross_entropy';
   else if (has('mse')   || has('mean') && has('squared')) type = 'mse';
   else if (has('backprop'))                            type = 'backprop';
+  else if (has('logistic'))                            type = 'logistic_regression';
   else if (has('linear') || has('regression'))         type = 'linear_regression';
   if (!type) return;
 
