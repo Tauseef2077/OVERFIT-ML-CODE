@@ -2,7 +2,7 @@ module.exports = {
   number: 3,
   title: 'Implement Softmax Function',
   slug: 'implement-softmax',
-  difficulty: 'Medium',
+  difficulty: 'Easy',
   topics: ['Activation Functions', 'Neural Networks'],
   functionName: 'softmax',
   description: `## Implement Softmax Function
