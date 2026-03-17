@@ -787,6 +787,49 @@ async function runMigrations() {
   }
 }
 
+// ── Digit Recognizer API ──────────────────────────────────────────────────────
+
+app.get('/api/digit/health', (req, res) => {
+  const modelPath = path.join(__dirname, 'models', 'mnist_model.keras');
+  res.json({ model_loaded: fs.existsSync(modelPath) });
+});
+
+app.post('/api/digit/predict', async (req, res) => {
+  const { image } = req.body;
+  if (!image) return res.status(400).json({ error: 'No image provided' });
+
+  const scriptPath = path.join(__dirname, 'python', 'predict_digit.py');
+  const input = JSON.stringify({ image });
+
+  try {
+    const result = await new Promise((resolve, reject) => {
+      const proc = require('child_process').spawn('/usr/bin/python3', [scriptPath], {
+        timeout: 30000
+      });
+
+      let stdout = '', stderr = '';
+      proc.stdout.on('data', d => stdout += d.toString());
+      proc.stderr.on('data', d => stderr += d.toString());
+
+      proc.stdin.write(input);
+      proc.stdin.end();
+
+      proc.on('close', code => {
+        if (!stdout.trim()) return reject(new Error(stderr || 'No output from model'));
+        try { resolve(JSON.parse(stdout.trim())); }
+        catch { reject(new Error('Invalid JSON from model: ' + stdout)); }
+      });
+      proc.on('error', reject);
+    });
+
+    if (result.error) return res.status(500).json({ error: result.error });
+    res.json(result);
+
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // ── Page Routes ───────────────────────────────────────────────────────────────
 
 app.get('/leaderboard',       (req, res) => res.sendFile(path.join(__dirname, 'public', 'leaderboard.html')));
@@ -797,5 +840,6 @@ app.get('/problems/:slug',    (req, res) => res.sendFile(path.join(__dirname, 'p
 app.get('/profile/:username', (req, res) => res.sendFile(path.join(__dirname, 'public', 'profile.html')));
 app.get('/settings',          (req, res) => res.sendFile(path.join(__dirname, 'public', 'settings.html')));
 app.get('/neural',            (req, res) => res.sendFile(path.join(__dirname, 'public', 'neural.html')));
+app.get('/digit',             (req, res) => res.sendFile(path.join(__dirname, 'public', 'digit.html')));
 
 app.listen(PORT, () => console.log(`🚀 OVERFIT running at http://localhost:${PORT}`));
