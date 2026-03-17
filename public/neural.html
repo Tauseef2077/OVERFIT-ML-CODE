@@ -248,22 +248,6 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);fon
   </div>
   <div class="nav-spacer"></div>
   <a href="/login" class="btn-ghost" id="nav-signin">Sign in</a>
-  <div class="hbg-wrap">
-    <div class="hamburger" id="hbg" onclick="toggleThemeMenu()">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-    </div>
-    <div class="theme-panel" id="tp">
-      <span class="tp-label">Theme</span>
-      <div class="tp-option" data-t="black" onclick="pickTheme('black')">
-        <div class="tp-swatch sw-black"></div>
-        <span class="tp-name">Dark</span><span class="tp-sub">green</span>
-      </div>
-      <div class="tp-option" data-t="white" onclick="pickTheme('white')">
-        <div class="tp-swatch sw-white"></div>
-        <span class="tp-name">Light</span><span class="tp-sub">warm</span>
-      </div>
-    </div>
-  </div>
   <div id="nav-user-pill" style="display:none;position:relative;margin-right:12px">
     <div class="avatar" id="nav-avatar" onclick="toggleDD()" style="width:36px;height:36px;cursor:pointer;border:none;"></div>
     <div class="user-dd" id="u-dd">
@@ -1577,12 +1561,11 @@ function pickTheme(t) {
   document.documentElement.dataset.theme=t;
   localStorage.setItem('overfit-theme',t);
   document.querySelectorAll('.tp-option').forEach(el=>el.classList.toggle('active',el.dataset.t===t));
-  document.getElementById('tp').classList.remove('open');
   render(); drawLossGraph();
 }
 
 function toggleThemeMenu() {
-  document.getElementById('tp').classList.toggle('open');
+  // theme menu removed
 }
 
 function toggleDD() {
@@ -1620,7 +1603,7 @@ async function loadUser() {
 document.addEventListener('click', e => {
   const tp=document.getElementById('tp');
   const hbg=document.getElementById('hbg');
-  if (tp && !tp.contains(e.target) && !hbg?.contains(e.target)) tp.classList.remove('open');
+  if (tp && !tp.contains(e.target) && (!hbg || !hbg.contains(e.target))) tp.classList.remove('open');
   const dd=document.getElementById('u-dd');
   const pill=document.getElementById('nav-user-pill');
   if (dd && !dd.contains(e.target) && !pill?.contains(e.target)) dd.classList.remove('open');

@@ -95,11 +95,12 @@
 
         /* profile pill */
         .profile-pill {
-            display: flex; align-items: center; gap: 7px;
+            display: flex; align-items: center;
             background: rgba(255,255,255,0.06);
             border: 1px solid rgba(255,255,255,0.14);
-            border-radius: 999px; padding: 0 11px 0 4px;
-            height: 34px; cursor: pointer;
+            border-radius: 50%; padding: 0;
+            width: 34px; height: 34px;
+            cursor: pointer;
             transition: all 0.2s; position: relative;
             backdrop-filter: blur(14px);
         }
@@ -269,9 +270,6 @@
             height: 100%;
             overflow: hidden;
         }
-        .bars-container {
-            overflow: hidden !important;
-        }
 
         .prediction-header {
             text-align: center;
@@ -296,9 +294,9 @@
             justify-content: space-between;
             align-items: flex-end;
             gap: 10px;
-            height: 200px;
+            flex: 1;
             margin-top: 12px;
-            flex-shrink: 0;
+            min-height: 0;
         }
 
         .bar-wrapper {
@@ -555,8 +553,6 @@
       <!-- Profile pill (logged in) -->
       <div class="profile-pill" id="nav-profile-wrap" style="display:none;" onclick="toggleProfileDD()">
         <div class="profile-avatar" id="nav-av"></div>
-        <span class="profile-name" id="nav-uname"></span>
-        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
         <div class="profile-dd" id="profile-dd">
           <div class="dd-item" id="dd-profile-link">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
@@ -909,7 +905,6 @@
                 } else {
                     av.textContent = (_currentUser.username||'?')[0].toUpperCase();
                 }
-                document.getElementById('nav-uname').textContent = _currentUser.username;
                 document.getElementById('dd-profile-link').onclick = () => location.href = '/profile/' + _currentUser.username;
             } catch {}
         })();
