@@ -96,24 +96,22 @@
         /* profile pill */
         .profile-pill {
             display: flex; align-items: center;
-            background: rgba(255,255,255,0.06);
-            border: 1px solid rgba(255,255,255,0.14);
+            background: transparent;
+            border: none;
             border-radius: 50%; padding: 0;
-            width: 34px; height: 34px;
+            width: 38px; height: 38px;
             cursor: pointer;
-            transition: all 0.2s; position: relative;
-            backdrop-filter: blur(14px);
+            transition: opacity 0.2s; position: relative;
         }
-        .profile-pill:hover { border-color: rgba(255,255,255,0.3); }
+        .profile-pill:hover { opacity: 0.8; }
         .overfit-nav.light .profile-pill {
-            background: rgba(0,0,0,0.04);
-            border-color: rgba(0,0,0,0.14);
+            background: transparent;
         }
         .profile-avatar {
-            width: 26px; height: 26px; border-radius: 50%;
+            width: 38px; height: 38px; border-radius: 50%;
             background: #00ff88; color: #001a0c;
             display: flex; align-items: center; justify-content: center;
-            font-family: 'Orbitron', sans-serif; font-size: 0.6rem; font-weight: 700;
+            font-family: 'Orbitron', sans-serif; font-size: 0.72rem; font-weight: 700;
             overflow: hidden; flex-shrink: 0;
         }
         .profile-avatar img {
