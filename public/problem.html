@@ -1382,14 +1382,21 @@ async function loadProblem() {
       else if (currentSection === 'keyprop')   keyPropNodes.push(node.outerHTML);
     });
 
-    // ── Split mainNodes into: before-task (Math Def) and your-task sections ──
-    const beforeTaskNodes = [], yourTaskNodes = [];
-    let inYourTask = false;
+    // ── Split mainNodes into: before-task, constraints, and your-task sections ──
+    const beforeTaskNodes = [], yourTaskNodes = [], constraintNodes = [];
+    let inYourTask = false, inConstraints = false;
     mainNodes.forEach(html => {
       const tmp = document.createElement('div'); tmp.innerHTML = html;
       const el = tmp.firstElementChild;
-      if (el && el.matches('h2,h3') && el.textContent.trim().toLowerCase().includes('your task')) inYourTask = true;
-      if (inYourTask) yourTaskNodes.push(html); else beforeTaskNodes.push(html);
+      if (el && el.matches('h2,h3')) {
+        const t = el.textContent.trim().toLowerCase();
+        if (t.includes('your task'))       { inYourTask = true; inConstraints = false; }
+        else if (t.includes('constraint')) { inConstraints = true; inYourTask = false; }
+        else                               { inConstraints = false; }
+      }
+      if (inYourTask)         yourTaskNodes.push(html);
+      else if (inConstraints) constraintNodes.push(html);
+      else                    beforeTaskNodes.push(html);
     });
 
     // ── 1. Intro + Mathematical Definition ──
@@ -1441,6 +1448,9 @@ async function loadProblem() {
 
     // ── 5. Your Task ──
     html += yourTaskNodes.join('');
+
+    // ── 5b. Constraints (moved after Your Task) ──
+    html += constraintNodes.join('');
 
     // ── 5. Numerical Stability ──
     html += numericalNodes.join('');
