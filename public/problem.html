@@ -1810,6 +1810,7 @@ function getHint() {
     entropy:      ["Cross-entropy: −Σ y·log(p). Protect against log(0) by clipping: np.clip(p, 1e-9, 1) before np.log().", "Binary cross-entropy: −[y·log(p) + (1−y)·log(1−p)]. Use np.mean() at the end to average over all samples."],
     mse:          ["MSE = mean((y_pred − y_true)²). In NumPy: np.mean((y_pred - y_true) ** 2). The ** 2 squares every element.", "Make sure you're squaring the difference, not taking abs. (y_pred - y_true) ** 2 then np.mean() is all you need."],
     backprop:     ["Backprop is the chain rule in reverse. Start from dL/dŷ and multiply each layer's local gradient going backwards.", "For MSE + sigmoid: dL/dŷ = 2(ŷ−y)/n, then multiply by sigmoid'(x) = sigmoid(x)·(1−sigmoid(x))."],
+    neighbor:     ["Start with euclidean_distance: return np.linalg.norm(a - b). Then in predict(), loop over each row in X_test, compute distances to all training points, sort them, and take the k smallest.", "Make sure predict() returns np.array(predictions), not a plain list. Inside the loop: distances = [(euclidean_distance(x, xt), yl) for xt, yl in zip(X_train, y_train)], sort by distance, slice k, then Counter(labels).most_common(1)[0][0]."],
   };
 
   const key = Object.keys(HINTS).find(k => title.includes(k));
@@ -3038,14 +3039,18 @@ function setupKNNViz(card) {
 
   // More data points — two clusters + 2 boundary points
   var DATA = [
+    // Class 0 cluster (bottom-left)
     {x:1.0, y:2.0, cls:0}, {x:1.5, y:1.8, cls:0},
     {x:2.0, y:2.5, cls:0}, {x:0.8, y:1.5, cls:0},
     {x:1.3, y:3.2, cls:0}, {x:2.5, y:1.2, cls:0},
-    {x:3.2, y:4.5, cls:0},
+    {x:0.5, y:2.8, cls:0}, {x:1.8, y:1.0, cls:0},
+    {x:3.2, y:4.5, cls:0}, {x:2.8, y:3.0, cls:0},
+    // Class 1 cluster (top-right)
     {x:5.0, y:8.0, cls:1}, {x:6.0, y:9.0, cls:1},
     {x:5.5, y:7.5, cls:1}, {x:7.0, y:8.5, cls:1},
     {x:6.5, y:7.0, cls:1}, {x:4.8, y:8.8, cls:1},
-    {x:4.0, y:5.5, cls:1},
+    {x:4.0, y:5.5, cls:1}, {x:7.5, y:9.2, cls:1},
+    {x:5.2, y:9.5, cls:1}, {x:6.8, y:6.5, cls:1},
   ];
 
   var K_VALS = [1, 3, 5];
@@ -3173,11 +3178,15 @@ function setupKNNViz(card) {
         ctx.lineWidth = 1.8;
         ctx.beginPath(); ctx.moveTo(mPx[0],mPx[1]); ctx.lineTo(nPx[0],nPx[1]); ctx.stroke();
         ctx.setLineDash([]);
-        // dist label
+        // dist label with dark background box
         var lx=(mPx[0]+nPx[0])/2, ly=(mPx[1]+nPx[1])/2;
+        var dlabel = 'd='+n.d.toFixed(2);
         ctx.font='bold 8px JetBrains Mono,monospace'; ctx.textAlign='center';
-        ctx.fillStyle=C.bg; ctx.fillText('d='+n.d.toFixed(2), lx+1, ly+1);
-        ctx.fillStyle=n.cls===0?C.A:C.B; ctx.fillText('d='+n.d.toFixed(2), lx, ly);
+        var dtw = ctx.measureText(dlabel).width;
+        // Dark rounded background
+        ctx.fillStyle='rgba(7,9,13,0.82)';
+        roundRect(ctx, lx-dtw/2-3, ly-9, dtw+6, 13, 3); ctx.fill();
+        ctx.fillStyle=n.cls===0?C.A:C.B; ctx.fillText(dlabel, lx, ly);
       });
 
       // Neighbor rings
@@ -3244,13 +3253,13 @@ function setupKNNViz(card) {
       vs4.textContent='hover canvas'; vs4.style.color='';
     }
 
-    // Legend
-    var lx2=W-pad-72, ly2=pad+8;
+    // Legend — left side
+    var lx2=pad+6, ly2=pad+8;
     ctx.font='bold 9px JetBrains Mono,monospace'; ctx.textAlign='left';
-    ctx.fillStyle=C.A; ctx.beginPath(); ctx.arc(lx2,ly2,5,0,Math.PI*2); ctx.fill();
-    ctx.fillText('Class A',lx2+9,ly2+3);
-    ctx.fillStyle=C.B; ctx.beginPath(); ctx.arc(lx2,ly2+16,5,0,Math.PI*2); ctx.fill();
-    ctx.fillText('Class B',lx2+9,ly2+19);
+    ctx.fillStyle=C.A; ctx.beginPath(); ctx.arc(lx2+5,ly2,5,0,Math.PI*2); ctx.fill();
+    ctx.fillText('Class A',lx2+14,ly2+3);
+    ctx.fillStyle=C.B; ctx.beginPath(); ctx.arc(lx2+5,ly2+16,5,0,Math.PI*2); ctx.fill();
+    ctx.fillText('Class B',lx2+14,ly2+19);
   }
 
   function resize() {

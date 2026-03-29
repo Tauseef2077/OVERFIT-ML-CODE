@@ -129,7 +129,7 @@ def predict(X_train, y_train, X_test, k=3):
         X_train : training features (n_samples, n_features)
         y_train : training labels   (n_samples,)
         X_test  : test features     (m_samples, n_features) — may be multiple rows
-        k       : number of neighbors (1 <= k <= len(X_train))
+        k       : number of neighbors — this code uses k=3 by default
     Returns:
         np.array of predicted labels — one per test sample
     """
