@@ -3181,11 +3181,11 @@ function setupKNNViz(card) {
         // dist label with dark background box
         var lx=(mPx[0]+nPx[0])/2, ly=(mPx[1]+nPx[1])/2;
         var dlabel = 'd='+n.d.toFixed(2);
-        ctx.font='bold 12px JetBrains Mono,monospace'; ctx.textAlign='center';
+        ctx.font='bold 10px JetBrains Mono,monospace'; ctx.textAlign='center';
         var dtw = ctx.measureText(dlabel).width;
         // Dark rounded background
         ctx.fillStyle='rgba(7,9,13,0.82)';
-        roundRect(ctx, lx-dtw/2-5, ly-13, dtw+10, 17, 4); ctx.fill();
+        roundRect(ctx, lx-dtw/2-4, ly-11, dtw+8, 14, 3); ctx.fill();
         ctx.fillStyle=n.cls===0?C.A:C.B; ctx.fillText(dlabel, lx, ly);
       });
 
@@ -3254,12 +3254,12 @@ function setupKNNViz(card) {
     }
 
     // Legend — left side
-    var lx2=pad+6, ly2=pad+8;
-    ctx.font='bold 9px JetBrains Mono,monospace'; ctx.textAlign='left';
-    ctx.fillStyle=C.A; ctx.beginPath(); ctx.arc(lx2+5,ly2,5,0,Math.PI*2); ctx.fill();
-    ctx.fillText('Class A',lx2+14,ly2+3);
-    ctx.fillStyle=C.B; ctx.beginPath(); ctx.arc(lx2+5,ly2+16,5,0,Math.PI*2); ctx.fill();
-    ctx.fillText('Class B',lx2+14,ly2+19);
+    var lx2=pad+6, ly2=pad+10;
+    ctx.font='bold 13px JetBrains Mono,monospace'; ctx.textAlign='left';
+    ctx.fillStyle=C.A; ctx.beginPath(); ctx.arc(lx2+6,ly2,6,0,Math.PI*2); ctx.fill();
+    ctx.fillText('Class A',lx2+17,ly2+4);
+    ctx.fillStyle=C.B; ctx.beginPath(); ctx.arc(lx2+6,ly2+22,6,0,Math.PI*2); ctx.fill();
+    ctx.fillText('Class B',lx2+17,ly2+26);
   }
 
   function resize() {
