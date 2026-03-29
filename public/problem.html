@@ -3008,47 +3008,72 @@ function buildKNNHTML() {
       '<span class="viz-formula">ŷ = majority_vote(k nearest neighbors)</span>',
     '</div>',
     '<div class="viz-canvas-wrap" id="vcw" style="cursor:crosshair"><canvas id="vc" class="viz-canvas"></canvas></div>',
-    '<div class="viz-slider-row">',
-      '<span class="viz-slider-label">k</span>',
-      '<input class="viz-slider" id="vslider" type="range" min="1" max="7" step="2" value="3">',
-      '<span class="viz-slider-val" id="vslider-val">3</span>',
+    '<div class="viz-slider-row" style="justify-content:center;gap:16px;align-items:center;">',
+      '<span class="viz-slider-label">k =</span>',
+      '<button id="knn-dec" style="width:28px;height:28px;border-radius:50%;border:1px solid var(--border2);background:var(--surface2);color:var(--text);font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;opacity:0.35;" disabled>−</button>',
+      '<span id="vslider-val" style="font-family:JetBrains Mono,monospace;font-size:1.1rem;font-weight:700;color:var(--accent);min-width:18px;text-align:center;">3</span>',
+      '<button id="knn-inc" style="width:28px;height:28px;border-radius:50%;border:1px solid var(--border2);background:var(--surface2);color:var(--text);font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;" >+</button>',
     '</div>',
     '<div class="viz-stats">',
-      '<div class="viz-stat"><div class="viz-stat-label">k neighbors</div><div class="viz-stat-val" id="vs0">3</div></div>',
-      '<div class="viz-stat"><div class="viz-stat-label">Nearest dist</div><div class="viz-stat-val accent" id="vs1">—</div></div>',
-      '<div class="viz-stat"><div class="viz-stat-label">Votes A</div><div class="viz-stat-val" id="vs2">—</div></div>',
+      '<div class="viz-stat"><div class="viz-stat-label">k</div><div class="viz-stat-val" id="vs0">3</div></div>',
+      '<div class="viz-stat"><div class="viz-stat-label">Votes A</div><div class="viz-stat-val accent" id="vs2">—</div></div>',
       '<div class="viz-stat"><div class="viz-stat-label">Votes B</div><div class="viz-stat-val warn" id="vs3">—</div></div>',
       '<div class="viz-stat"><div class="viz-stat-label">Prediction</div><div class="viz-stat-val" id="vs4">—</div></div>',
     '</div>',
-    '<div class="viz-hint">move your mouse over the canvas — watch the classifier find the k nearest neighbors and vote</div>',
+    '<div class="viz-hint">move your mouse over the canvas — the circle shows the query point, lines connect to k nearest neighbors</div>',
   ].join('');
 }
 
 function setupKNNViz(card) {
-  var canvas  = card.querySelector('#vc');
-  var wrapEl  = card.querySelector('#vcw');
-  var slider  = card.querySelector('#vslider');
+  var canvas   = card.querySelector('#vc');
+  var wrapEl   = card.querySelector('#vcw');
+  var decBtn   = card.querySelector('#knn-dec');
+  var incBtn   = card.querySelector('#knn-inc');
   var sliderVal = card.querySelector('#vslider-val');
   var vs0 = card.querySelector('#vs0');
-  var vs1 = card.querySelector('#vs1');
   var vs2 = card.querySelector('#vs2');
   var vs3 = card.querySelector('#vs3');
   var vs4 = card.querySelector('#vs4');
   if (!canvas) return;
 
+  // More data points — two clusters + 2 boundary points
   var DATA = [
     {x:1.0, y:2.0, cls:0}, {x:1.5, y:1.8, cls:0},
     {x:2.0, y:2.5, cls:0}, {x:0.8, y:1.5, cls:0},
+    {x:1.3, y:3.2, cls:0}, {x:2.5, y:1.2, cls:0},
+    {x:3.2, y:4.5, cls:0},
     {x:5.0, y:8.0, cls:1}, {x:6.0, y:9.0, cls:1},
-    {x:5.5, y:7.5, cls:1}, {x:7.0, y:8.5, cls:1}
+    {x:5.5, y:7.5, cls:1}, {x:7.0, y:8.5, cls:1},
+    {x:6.5, y:7.0, cls:1}, {x:4.8, y:8.8, cls:1},
+    {x:4.0, y:5.5, cls:1},
   ];
 
-  var X_MIN=0.2, X_MAX=8.2, Y_MIN=0.8, Y_MAX=10.4;
-  var K = 3;
+  var K_VALS = [1, 3, 5];
+  var K_IDX = 1; // start at k=3
+  var K = K_VALS[K_IDX];
   var mouseX = null, mouseY = null;
   var dpr = window.devicePixelRatio || 1;
+  var X_MIN=0.0, X_MAX=8.5, Y_MIN=0.8, Y_MAX=10.2;
 
-  function getColors() {
+  function updateKButtons() {
+    decBtn.disabled = K_IDX === 0;
+    incBtn.disabled = K_IDX === K_VALS.length - 1;
+    decBtn.style.opacity = K_IDX === 0 ? '0.3' : '1';
+    incBtn.style.opacity = K_IDX === K_VALS.length - 1 ? '0.3' : '1';
+    decBtn.style.cursor = K_IDX === 0 ? 'default' : 'pointer';
+    incBtn.style.cursor = K_IDX === K_VALS.length - 1 ? 'default' : 'pointer';
+    sliderVal.textContent = K;
+    vs0.textContent = K;
+  }
+
+  decBtn.addEventListener('click', function() {
+    if (K_IDX > 0) { K_IDX--; K = K_VALS[K_IDX]; updateKButtons(); draw(); }
+  });
+  incBtn.addEventListener('click', function() {
+    if (K_IDX < K_VALS.length - 1) { K_IDX++; K = K_VALS[K_IDX]; updateKButtons(); draw(); }
+  });
+
+  function getC() {
     var dark = document.documentElement.getAttribute('data-theme') !== 'white';
     return {
       bg:     dark ? '#07090d' : '#fafaf8',
@@ -3058,258 +3083,198 @@ function setupKNNViz(card) {
       text:   dark ? '#c9d1d9' : '#0d1015',
       A:      dark ? '#00ff88' : '#1a7a4a',
       B:      dark ? '#ff5f6d' : '#cc2233',
-      Afill:  dark ? 'rgba(0,255,136,0.12)' : 'rgba(26,122,74,0.10)',
-      Bfill:  dark ? 'rgba(255,95,109,0.12)' : 'rgba(204,34,51,0.10)',
-      Aglow:  dark ? 'rgba(0,255,136,0.7)'  : 'rgba(26,122,74,0.6)',
-      Bglow:  dark ? 'rgba(255,95,109,0.7)' : 'rgba(204,34,51,0.6)',
+      Aglow:  dark ? 'rgba(0,255,136,0.75)'  : 'rgba(26,122,74,0.65)',
+      Bglow:  dark ? 'rgba(255,95,109,0.75)' : 'rgba(204,34,51,0.65)',
       cursor: dark ? 'rgba(255,255,255,0.92)' : 'rgba(0,0,0,0.85)',
     };
   }
 
-  function toPixel(dx, dy, W, H, pad) {
-    var px = pad + (dx - X_MIN) / (X_MAX - X_MIN) * (W - 2*pad);
-    var py = H - pad - (dy - Y_MIN) / (Y_MAX - Y_MIN) * (H - 2*pad);
-    return [px, py];
+  function toPx(dx, dy, W, H, pad) {
+    return [
+      pad + (dx - X_MIN) / (X_MAX - X_MIN) * (W - 2*pad),
+      H - pad - (dy - Y_MIN) / (Y_MAX - Y_MIN) * (H - 2*pad)
+    ];
   }
-  function toData(px, py, W, H, pad) {
-    var dx = X_MIN + (px - pad) / (W - 2*pad) * (X_MAX - X_MIN);
-    var dy = Y_MIN + (H - pad - py) / (H - 2*pad) * (Y_MAX - Y_MIN);
-    return [dx, dy];
+  function toDat(px, py, W, H, pad) {
+    return [
+      X_MIN + (px - pad) / (W - 2*pad) * (X_MAX - X_MIN),
+      Y_MIN + (H - pad - py) / (H - 2*pad) * (Y_MAX - Y_MIN)
+    ];
   }
   function euc(ax, ay, bx, by) {
     return Math.sqrt((ax-bx)*(ax-bx)+(ay-by)*(ay-by));
   }
   function knn(qx, qy, k) {
-    var dists = DATA.map(function(p, i) {
-      return {d: euc(qx, qy, p.x, p.y), cls: p.cls, idx: i};
-    });
-    dists.sort(function(a,b){return a.d - b.d;});
-    var neighbors = dists.slice(0, k);
-    var votes = [0, 0];
-    neighbors.forEach(function(n){votes[n.cls]++;});
-    return {neighbors: neighbors, votes: votes, pred: votes[0] >= votes[1] ? 0 : 1};
+    var ds = DATA.map(function(p,i){ return {d:euc(qx,qy,p.x,p.y), cls:p.cls, idx:i}; });
+    ds.sort(function(a,b){return a.d-b.d;});
+    var nb = ds.slice(0,k);
+    var v = [0,0]; nb.forEach(function(n){v[n.cls]++;});
+    return {neighbors:nb, votes:v, pred: v[0]>=v[1]?0:1};
   }
   function roundRect(ctx, x, y, w, h, r) {
     ctx.beginPath();
-    ctx.moveTo(x+r, y);
-    ctx.lineTo(x+w-r, y); ctx.arcTo(x+w, y, x+w, y+r, r);
-    ctx.lineTo(x+w, y+h-r); ctx.arcTo(x+w, y+h, x+w-r, y+h, r);
-    ctx.lineTo(x+r, y+h); ctx.arcTo(x, y+h, x, y+h-r, r);
-    ctx.lineTo(x, y+r); ctx.arcTo(x, y, x+r, y, r);
-    ctx.closePath();
+    ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.arcTo(x+w,y,x+w,y+r,r);
+    ctx.lineTo(x+w,y+h-r); ctx.arcTo(x+w,y+h,x+w-r,y+h,r);
+    ctx.lineTo(x+r,y+h); ctx.arcTo(x,y+h,x,y+h-r,r);
+    ctx.lineTo(x,y+r); ctx.arcTo(x,y,x+r,y,r); ctx.closePath();
   }
 
   function draw() {
-    var W = canvas.width / dpr;
-    var H = canvas.height / dpr;
-    var pad = 38;
-    var C = getColors();
+    var W = canvas.width / dpr, H = canvas.height / dpr, pad = 38;
+    var C = getC();
     var ctx = canvas.getContext('2d');
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, W, H);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,W,H);
 
-    /* Background */
-    ctx.fillStyle = C.bg;
-    ctx.fillRect(0, 0, W, H);
+    // Background
+    ctx.fillStyle = C.bg; ctx.fillRect(0,0,W,H);
 
-    /* Decision region (pixel-by-pixel soft boundary) */
-    var STEP = 5;
-    for (var py = pad; py < H - pad; py += STEP) {
-      for (var px2 = pad; px2 < W - pad; px2 += STEP) {
-        var dd = toData(px2, py, W, H, pad);
-        var r2 = knn(dd[0], dd[1], K);
-        ctx.fillStyle = r2.pred === 0 ? C.Afill : C.Bfill;
-        ctx.fillRect(px2 - STEP/2, py - STEP/2, STEP+1, STEP+1);
-      }
+    // Grid
+    ctx.strokeStyle = C.grid; ctx.lineWidth = 1;
+    for (var gx=1; gx<=8; gx++) {
+      var gp = toPx(gx,0,W,H,pad);
+      ctx.beginPath(); ctx.moveTo(gp[0],pad); ctx.lineTo(gp[0],H-pad); ctx.stroke();
+    }
+    for (var gy=1; gy<=10; gy++) {
+      var gp2 = toPx(0,gy,W,H,pad);
+      ctx.beginPath(); ctx.moveTo(pad,gp2[1]); ctx.lineTo(W-pad,gp2[1]); ctx.stroke();
     }
 
-    /* Grid */
-    ctx.strokeStyle = C.grid;
-    ctx.lineWidth = 1;
-    for (var gx = 1; gx <= 8; gx++) {
-      var gp = toPixel(gx, 0, W, H, pad);
-      ctx.beginPath(); ctx.moveTo(gp[0], pad); ctx.lineTo(gp[0], H-pad); ctx.stroke();
-    }
-    for (var gy = 1; gy <= 10; gy++) {
-      var gp2 = toPixel(0, gy, W, H, pad);
-      ctx.beginPath(); ctx.moveTo(pad, gp2[1]); ctx.lineTo(W-pad, gp2[1]); ctx.stroke();
-    }
-
-    /* Axes */
+    // Axes
     ctx.strokeStyle = C.axis; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.moveTo(pad, H-pad); ctx.lineTo(W-pad, H-pad); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(pad, pad); ctx.lineTo(pad, H-pad); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(pad,H-pad); ctx.lineTo(W-pad,H-pad); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(pad,pad); ctx.lineTo(pad,H-pad); ctx.stroke();
 
-    /* Tick labels */
-    ctx.fillStyle = C.tick;
-    ctx.font = '9px JetBrains Mono, monospace';
+    // Tick labels
+    ctx.fillStyle = C.tick; ctx.font = '9px JetBrains Mono,monospace';
     ctx.textAlign = 'center';
-    for (var tx = 1; tx <= 7; tx++) {
-      var tp = toPixel(tx, 0, W, H, pad);
-      if (tp[0] > pad && tp[0] < W-pad) ctx.fillText(tx, tp[0], H-pad+12);
+    for (var tx=1; tx<=8; tx++) {
+      var tp = toPx(tx,0,W,H,pad);
+      if (tp[0]>pad && tp[0]<W-pad) ctx.fillText(tx, tp[0], H-pad+12);
     }
     ctx.textAlign = 'right';
-    for (var ty = 2; ty <= 10; ty += 2) {
-      var tp2 = toPixel(0, ty, W, H, pad);
+    for (var ty=2; ty<=10; ty+=2) {
+      var tp2 = toPx(0,ty,W,H,pad);
       ctx.fillText(ty, pad-5, tp2[1]+3);
     }
 
-    /* KNN result for mouse */
+    // KNN result
     var result = null;
     if (mouseX !== null) {
       result = knn(mouseX, mouseY, K);
-      var mPx = toPixel(mouseX, mouseY, W, H, pad);
+      var mPx = toPx(mouseX, mouseY, W, H, pad);
 
-      /* Connection lines to neighbors */
+      // Lines to neighbors
       result.neighbors.forEach(function(n) {
         var nb = DATA[n.idx];
-        var nPx = toPixel(nb.x, nb.y, W, H, pad);
-        /* Animated dashed line */
-        ctx.setLineDash([5, 4]);
-        ctx.strokeStyle = n.cls === 0 ? C.Aglow : C.Bglow;
+        var nPx = toPx(nb.x, nb.y, W, H, pad);
+        ctx.setLineDash([5,4]);
+        ctx.strokeStyle = n.cls===0 ? C.Aglow : C.Bglow;
         ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        ctx.moveTo(mPx[0], mPx[1]);
-        ctx.lineTo(nPx[0], nPx[1]);
-        ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(mPx[0],mPx[1]); ctx.lineTo(nPx[0],nPx[1]); ctx.stroke();
         ctx.setLineDash([]);
-        /* Distance label */
-        var lx = (mPx[0]+nPx[0])/2;
-        var ly = (mPx[1]+nPx[1])/2;
-        ctx.font = 'bold 8px JetBrains Mono, monospace';
-        ctx.textAlign = 'center';
-        /* Shadow for readability */
-        ctx.fillStyle = C.bg;
-        ctx.fillText('d='+n.d.toFixed(2), lx+1, ly+1);
-        ctx.fillStyle = n.cls === 0 ? C.A : C.B;
-        ctx.fillText('d='+n.d.toFixed(2), lx, ly);
+        // dist label
+        var lx=(mPx[0]+nPx[0])/2, ly=(mPx[1]+nPx[1])/2;
+        ctx.font='bold 8px JetBrains Mono,monospace'; ctx.textAlign='center';
+        ctx.fillStyle=C.bg; ctx.fillText('d='+n.d.toFixed(2), lx+1, ly+1);
+        ctx.fillStyle=n.cls===0?C.A:C.B; ctx.fillText('d='+n.d.toFixed(2), lx, ly);
       });
 
-      /* Neighbor highlight rings */
+      // Neighbor rings
       result.neighbors.forEach(function(n) {
-        var nb = DATA[n.idx];
-        var nPx = toPixel(nb.x, nb.y, W, H, pad);
-        var ringCol = n.cls === 0 ? C.A : C.B;
-        /* Pulsing outer ring */
-        ctx.beginPath(); ctx.arc(nPx[0], nPx[1], 11, 0, Math.PI*2);
-        ctx.strokeStyle = ringCol; ctx.lineWidth = 2; ctx.stroke();
+        var nb=DATA[n.idx], nPx=toPx(nb.x,nb.y,W,H,pad);
+        ctx.beginPath(); ctx.arc(nPx[0],nPx[1],13,0,Math.PI*2);
+        ctx.strokeStyle=n.cls===0?C.A:C.B; ctx.lineWidth=2; ctx.stroke();
       });
     }
 
-    /* Training points */
+    // Training points — bigger dots
     DATA.forEach(function(p) {
-      var pp = toPixel(p.x, p.y, W, H, pad);
-      var col = p.cls === 0 ? C.A : C.B;
-      /* Glow */
-      var grd = ctx.createRadialGradient(pp[0], pp[1], 0, pp[0], pp[1], 10);
-      grd.addColorStop(0, col + (col.startsWith('rgba') ? '' : 'cc'));
-      grd.addColorStop(1, 'transparent');
-      ctx.beginPath(); ctx.arc(pp[0], pp[1], 10, 0, Math.PI*2);
-      ctx.fillStyle = grd; ctx.fill();
-      /* Core */
-      ctx.beginPath(); ctx.arc(pp[0], pp[1], 5.5, 0, Math.PI*2);
-      ctx.fillStyle = col; ctx.fill();
-      /* Border */
-      ctx.beginPath(); ctx.arc(pp[0], pp[1], 5.5, 0, Math.PI*2);
-      ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 1.2; ctx.stroke();
+      var pp = toPx(p.x, p.y, W, H, pad);
+      var col = p.cls===0 ? C.A : C.B;
+      // Glow
+      var grd = ctx.createRadialGradient(pp[0],pp[1],0,pp[0],pp[1],13);
+      grd.addColorStop(0, col); grd.addColorStop(1,'transparent');
+      ctx.beginPath(); ctx.arc(pp[0],pp[1],13,0,Math.PI*2); ctx.fillStyle=grd; ctx.fill();
+      // Core
+      ctx.beginPath(); ctx.arc(pp[0],pp[1],7,0,Math.PI*2); ctx.fillStyle=col; ctx.fill();
+      // Border
+      ctx.beginPath(); ctx.arc(pp[0],pp[1],7,0,Math.PI*2);
+      ctx.strokeStyle='rgba(255,255,255,0.75)'; ctx.lineWidth=1.5; ctx.stroke();
     });
 
-    /* Cursor point */
+    // Cursor
     if (mouseX !== null) {
-      var mPx2 = toPixel(mouseX, mouseY, W, H, pad);
-      var predCol = result.pred === 0 ? C.A : C.B;
-
-      /* Outer soft glow */
-      var cgrd = ctx.createRadialGradient(mPx2[0], mPx2[1], 0, mPx2[0], mPx2[1], 22);
-      cgrd.addColorStop(0, predCol.replace('#', 'rgba(').replace(/([0-9a-f]{2})/gi, function(m,p1,offset){
-        return parseInt(p1,16) + (offset < 5 ? ',' : ',0.2)');
-      }) || 'rgba(255,255,255,0.12)');
-      cgrd.addColorStop(1, 'transparent');
-      ctx.beginPath(); ctx.arc(mPx2[0], mPx2[1], 22, 0, Math.PI*2);
-      ctx.fillStyle = cgrd; ctx.fill();
-
-      /* Dashed circle */
-      ctx.setLineDash([4, 3]);
-      ctx.beginPath(); ctx.arc(mPx2[0], mPx2[1], 7, 0, Math.PI*2);
-      ctx.strokeStyle = C.cursor; ctx.lineWidth = 2.5; ctx.stroke();
+      var mPx2 = toPx(mouseX,mouseY,W,H,pad);
+      var predCol = result.pred===0 ? C.A : C.B;
+      // Soft glow
+      var cgrd = ctx.createRadialGradient(mPx2[0],mPx2[1],0,mPx2[0],mPx2[1],24);
+      cgrd.addColorStop(0,'rgba(255,255,255,0.10)'); cgrd.addColorStop(1,'transparent');
+      ctx.beginPath(); ctx.arc(mPx2[0],mPx2[1],24,0,Math.PI*2); ctx.fillStyle=cgrd; ctx.fill();
+      // Dashed circle
+      ctx.setLineDash([4,3]);
+      ctx.beginPath(); ctx.arc(mPx2[0],mPx2[1],8,0,Math.PI*2);
+      ctx.strokeStyle=C.cursor; ctx.lineWidth=2.5; ctx.stroke();
       ctx.setLineDash([]);
-      /* Center cross */
+      // Cross
       ctx.beginPath();
-      ctx.moveTo(mPx2[0]-3, mPx2[1]); ctx.lineTo(mPx2[0]+3, mPx2[1]);
-      ctx.moveTo(mPx2[0], mPx2[1]-3); ctx.lineTo(mPx2[0], mPx2[1]+3);
-      ctx.strokeStyle = C.cursor; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.moveTo(mPx2[0]-4,mPx2[1]); ctx.lineTo(mPx2[0]+4,mPx2[1]);
+      ctx.moveTo(mPx2[0],mPx2[1]-4); ctx.lineTo(mPx2[0],mPx2[1]+4);
+      ctx.strokeStyle=C.cursor; ctx.lineWidth=1.5; ctx.stroke();
 
-      /* Prediction badge */
-      var label = result.pred === 0 ? 'Class A' : 'Class B';
-      ctx.font = 'bold 10px JetBrains Mono, monospace';
+      // Badge
+      var label = result.pred===0?'Class A':'Class B';
+      ctx.font = 'bold 10px JetBrains Mono,monospace';
       var tw = ctx.measureText(label).width;
-      var bx = mPx2[0] + 14, by = mPx2[1] - 16;
-      /* keep badge in bounds */
-      if (bx + tw + 10 > W - 4) bx = mPx2[0] - tw - 18;
-      if (by - 12 < 4) by = mPx2[1] + 22;
-      ctx.fillStyle = predCol;
-      roundRect(ctx, bx-4, by-12, tw+8, 18, 4); ctx.fill();
-      var dark2 = document.documentElement.getAttribute('data-theme') !== 'white';
-      ctx.fillStyle = dark2 ? '#001a0c' : '#fff';
-      ctx.textAlign = 'left';
-      ctx.fillText(label, bx, by);
+      var bx=mPx2[0]+16, by=mPx2[1]-18;
+      if (bx+tw+10>W-4) bx=mPx2[0]-tw-20;
+      if (by-12<4) by=mPx2[1]+26;
+      ctx.fillStyle=predCol; roundRect(ctx,bx-4,by-12,tw+8,18,4); ctx.fill();
+      var isDark = document.documentElement.getAttribute('data-theme')!=='white';
+      ctx.fillStyle = isDark ? '#001a0c':'#fff';
+      ctx.textAlign='left'; ctx.fillText(label,bx,by);
 
-      /* Stats */
-      vs1.textContent = result.neighbors[0].d.toFixed(3);
+      // Update stats
       vs2.textContent = result.votes[0];
       vs3.textContent = result.votes[1];
-      vs4.textContent = result.pred === 0 ? 'Class A' : 'Class B';
+      vs4.textContent = result.pred===0?'Class A':'Class B';
       vs4.style.color = predCol;
     } else {
-      vs1.textContent = '—'; vs2.textContent = '—';
-      vs3.textContent = '—'; vs4.textContent = 'hover canvas';
-      vs4.style.color = '';
+      vs2.textContent='—'; vs3.textContent='—';
+      vs4.textContent='hover canvas'; vs4.style.color='';
     }
 
-    /* Legend */
-    var lx2 = W - pad - 72, ly2 = pad + 8;
-    ctx.font = 'bold 9px JetBrains Mono, monospace';
-    ctx.textAlign = 'left';
-    ctx.fillStyle = C.A;
-    ctx.beginPath(); ctx.arc(lx2, ly2, 5, 0, Math.PI*2); ctx.fill();
-    ctx.fillText('Class A', lx2+9, ly2+3);
-    ctx.fillStyle = C.B;
-    ctx.beginPath(); ctx.arc(lx2, ly2+16, 5, 0, Math.PI*2); ctx.fill();
-    ctx.fillText('Class B', lx2+9, ly2+19);
+    // Legend
+    var lx2=W-pad-72, ly2=pad+8;
+    ctx.font='bold 9px JetBrains Mono,monospace'; ctx.textAlign='left';
+    ctx.fillStyle=C.A; ctx.beginPath(); ctx.arc(lx2,ly2,5,0,Math.PI*2); ctx.fill();
+    ctx.fillText('Class A',lx2+9,ly2+3);
+    ctx.fillStyle=C.B; ctx.beginPath(); ctx.arc(lx2,ly2+16,5,0,Math.PI*2); ctx.fill();
+    ctx.fillText('Class B',lx2+9,ly2+19);
   }
 
   function resize() {
-    var rect = wrapEl.getBoundingClientRect();
-    var W = Math.max(rect.width - 32, 200);
-    var H = Math.round(W * 0.60);
-    canvas.width  = W * dpr; canvas.height = H * dpr;
-    canvas.style.width = W+'px'; canvas.style.height = H+'px';
+    var rect=wrapEl.getBoundingClientRect();
+    var W=Math.max(rect.width-32,200), H=Math.round(W*0.60);
+    canvas.width=W*dpr; canvas.height=H*dpr;
+    canvas.style.width=W+'px'; canvas.style.height=H+'px';
     draw();
   }
 
   wrapEl.addEventListener('mousemove', function(e) {
-    var rect = canvas.getBoundingClientRect();
-    var px = (e.clientX - rect.left);
-    var py = (e.clientY - rect.top);
-    var W = canvas.width / dpr, H = canvas.height / dpr, pad = 38;
-    var d = toData(px, py, W, H, pad);
-    if (d[0] >= X_MIN && d[0] <= X_MAX && d[1] >= Y_MIN && d[1] <= Y_MAX) {
-      mouseX = d[0]; mouseY = d[1];
-    } else { mouseX = null; mouseY = null; }
+    var rect=canvas.getBoundingClientRect();
+    var px=e.clientX-rect.left, py=e.clientY-rect.top;
+    var W=canvas.width/dpr, H=canvas.height/dpr, pad=38;
+    var d=toDat(px,py,W,H,pad);
+    if (d[0]>=X_MIN&&d[0]<=X_MAX&&d[1]>=Y_MIN&&d[1]<=Y_MAX) { mouseX=d[0]; mouseY=d[1]; }
+    else { mouseX=null; mouseY=null; }
     draw();
   });
-  wrapEl.addEventListener('mouseleave', function() { mouseX = null; mouseY = null; draw(); });
+  wrapEl.addEventListener('mouseleave', function() { mouseX=null; mouseY=null; draw(); });
 
-  slider.addEventListener('input', function() {
-    K = parseInt(slider.value);
-    sliderVal.textContent = K;
-    vs0.textContent = K;
-    draw();
-  });
-
-  var ro = new ResizeObserver(resize);
-  ro.observe(wrapEl);
+  var ro=new ResizeObserver(resize); ro.observe(wrapEl);
   resize();
+  updateKButtons();
 }
 
 </script>
