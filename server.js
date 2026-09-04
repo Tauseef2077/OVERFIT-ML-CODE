@@ -21,7 +21,7 @@ const JWT_SECRET       = process.env.JWT_SECRET;
 const GROQ_API_KEY     = process.env.GROQ_API_KEY;
 
 // Python command — use full path for server compatibility
-const PY_CMD = process.platform === 'win32' ? 'python' : '/usr/bin/python3';
+const PY_CMD = process.platform === 'win32' ? 'python' : 'python3';
 
 // ── Middleware ────────────────────────────────────────────────────────────────
 app.use(express.json({ limit: '1mb' }));
@@ -803,7 +803,7 @@ app.post('/api/digit/predict', async (req, res) => {
 
   try {
     const result = await new Promise((resolve, reject) => {
-      const proc = require('child_process').spawn('/usr/bin/python3', [scriptPath], {
+      const proc = require('child_process').spawn('python3', [scriptPath], {
         timeout: 30000
       });
 
